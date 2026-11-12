@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VidyaVision Interactive AI Chatbot Widget (ShikshaGPT-Style with Topic Carousel Dragbar)
  * Embed with a single script tag:
  * <script src="http://localhost:3000/widget/embed.js" data-api-base="http://localhost:3000"></script>
@@ -20,74 +20,111 @@
 
   var PROMPT_DATA = {
     colleges: {
-      all: [
-        "What courses, durations, and eligibility are listed for GITAM Deemed to be University?",
-        "What course fees and admission procedures are listed for Aditya University?",
-        "What specializations are available at KL University?",
-        "Which engineering colleges can I explore in Telangana?",
-        "Tell me about GGU Rajahmundry"
-      ],
-      admissions: [
-        "How can I get admission to KL University?",
-        "What is the management quota admission process at SRM University, AP?",
-        "What are the B.Tech admission requirements for NRI students?"
-      ],
-      fees: [
-        "What course fees are listed for Aditya University?",
-        "Show me the course-wise fee and duration details for GITAM Deemed to be University",
-        "What is the B.Tech fee at KL University?"
-      ],
-      facility: [
-        "What are the hostel facilities like at GITAM University?",
-        "Does KL University provide campus Wi-Fi and research labs?",
-        "What sports and transport facilities are available at Vignan University?"
-      ],
-      placements: [
-        "Which top companies visit KL University for placements?",
-        "What is the highest package offered at VIT-AP University?",
-        "What is the average placement package at Amrita Vishwa Vidyapeetham?"
-      ],
-      cutoffs: [
-        "Tell me about KL University admissions",
-        "What are the admission requirements at Aditya University?",
-        "Tell me about SRM University, AP"
-      ],
-      scholarships: [
-        "What scholarships does GGU Rajahmundry offer?",
-        "What need-based scholarships are available at Aditya University?",
-        "Which VidyaVision colleges offer merit fee waivers?"
-      ]
-    },
-    comparisons: {
-      all: [
-        "Which has better placements, KL University or VIT-AP University?",
-        "Compare Aditya University and GGU Rajahmundry",
-        "What is the fee difference between KL University and SRM University, AP?",
-        "Which college has better facilities, GITAM University or Vignan University?"
-      ]
-    },
-    topColleges: {
-      all: [
-        "B.Tech colleges in Guntur",
-        "Private universities in Andhra Pradesh",
-        "MBA colleges in Visakhapatnam",
-        "Top B.Tech colleges in East Godavari"
+      description: "Ask your query related to admissions, fees, placements, cutoffs etc",
+      pills: [
+        { label: "All", queries: [
+          "What courses, durations, and eligibility are listed for GITAM Deemed to be University?",
+          "What course fees and admission procedures are listed for Aditya University?",
+          "What specializations are available at KL University?",
+          "Which engineering colleges can I explore in Telangana?",
+          "Tell me about GGU Rajahmundry"
+        ] },
+        { label: "Admissions", queries: [
+          "How can I get admission to KL University?",
+          "What is the management quota admission process at SRM University, AP?",
+          "What are the B.Tech admission requirements for NRI students?",
+          "What is the B.Tech admission process at GITAM Deemed to be University?",
+          "What is the direct admission process at Vignan University?"
+        ] },
+        { label: "Fees", queries: [
+          "What course fees are listed for Aditya University?",
+          "Show me the course-wise fee and duration details for GITAM Deemed to be University",
+          "What is the B.Tech fee at KL University?",
+          "What is the MBA fee at Vignan University?",
+          "Show the fee table for Aditya University"
+        ] },
+        { label: "Facility", queries: [
+          "What are the hostel facilities like at GITAM University?",
+          "Does KL University provide campus Wi-Fi and research labs?",
+          "What sports and transport facilities are available at Vignan University?",
+          "What hostel facilities are listed for Aditya University?",
+          "What facilities are listed for SRM University, AP?"
+        ] },
+        { label: "Placements", queries: [
+          "Which top companies visit KL University for placements?",
+          "What is the highest package offered at VIT-AP University?",
+          "What is the average placement package at Amrita Vishwa Vidyapeetham?",
+          "Which companies visit GITAM Deemed to be University for placements?",
+          "What placement information is listed for Aditya University?"
+        ] },
+        { label: "Scholarships", queries: [
+          "What scholarships does GGU Rajahmundry offer?",
+          "What need-based scholarships are available at Aditya University?",
+          "Which VidyaVision colleges offer merit fee waivers?",
+          "What scholarships are listed for KL University?",
+          "What merit scholarships does VIT-AP University offer?"
+        ] },
+        { label: "College Cutoffs", queries: [
+          "Which VidyaVision colleges have AP EAPCET cutoff records?",
+          "What GATE cutoff data is listed on VidyaVision?",
+          "Tell me about AP EAPCET cutoff data availability"
+        ] }
       ]
     },
     exams: {
-      all: [
-        "When is AP EAPCET 2026 counselling starting?",
-        "What is the exam pattern for AP EAPCET 2026?",
-        "What is the JEE Main 2026 session 2 exam date?",
-        "What is the eligibility for NEET UG 2026?"
+      description: "Get answer to your query related to dates, eligibility, results etc",
+      pills: [
+        { label: "All", queries: [
+          "When is AP EAPCET 2026 counselling starting?",
+          "What is the exam pattern for AP EAPCET 2026?",
+          "What is the JEE Main 2026 session 2 exam date?",
+          "What is the eligibility for NEET UG 2026?",
+          "What is the eligibility for AP EAPCET 2026?"
+        ] },
+        { label: "Results", queries: [
+          "When will the AP EAPCET 2026 result be released?",
+          "What is the NEET UG 2026 result date?"
+        ] },
+        { label: "Important Dates", queries: [
+          "What are the JEE Main 2026 application dates?",
+          "When is the TS EAMCET 2026 exam?"
+        ] }
       ]
     },
-    courses: {
-      all: [
-        "What B.Tech specializations are listed at KL University?",
-        "Which colleges offer MBA in Andhra Pradesh?",
-        "Show the eligibility and duration for courses at GITAM Deemed to be University",
-        "What courses and admission procedures are listed for Aditya University?"
+    comparisons: {
+      description: "Compare colleges and courses",
+      pills: [
+        { label: "All", queries: [
+          "Which has better placements, KL University or VIT-AP University?",
+          "Compare Aditya University and GGU Rajahmundry",
+          "What is the fee difference between KL University and SRM University, AP?",
+          "Which college has better facilities, GITAM University or Vignan University?"
+        ] },
+        { label: "Compare Colleges", queries: [
+          "Which has better placements, KL University or VIT-AP University?",
+          "Compare Aditya University and GGU Rajahmundry",
+          "What is the fee difference between KL University and SRM University, AP?",
+          "Which college has better facilities, GITAM University or Vignan University?"
+        ] }
+      ]
+    },
+    topColleges: {
+      description: "Explore colleges by location, course",
+      pills: [
+        { label: "All", queries: [
+          "B.Tech colleges in Guntur",
+          "Private universities in Andhra Pradesh",
+          "MBA colleges in Visakhapatnam",
+          "Top B.Tech colleges in East Godavari"
+        ] },
+        { label: "Colleges by Location", queries: [
+          "B.Tech colleges in Hyderabad",
+          "MBA colleges in Guntur"
+        ] },
+        { label: "Top Ranked Colleges", queries: [
+          "Show B.Tech colleges in East Godavari",
+          "Private universities in Andhra Pradesh"
+        ] }
       ]
     }
   };
@@ -114,7 +151,7 @@
 
   // Scraped knowledge-base text carries HTML entities ("&ndash;", "&amp;");
   // show the real character instead of the entity code.
-  var ENTITIES = { "&ndash;": "–", "&mdash;": "—", "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lsquo;": "‘", "&rsquo;": "’", "&ldquo;": "“", "&rdquo;": "”" };
+  var ENTITIES = { "&ndash;": "â€“", "&mdash;": "â€”", "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lsquo;": "â€˜", "&rsquo;": "â€™", "&ldquo;": "â€œ", "&rdquo;": "â€" };
 
   function decodeEntities(str) {
     return String(str == null ? "" : str).replace(/&(?:ndash|mdash|nbsp|amp|quot|#39|lsquo|rsquo|ldquo|rdquo);/g, function (m) {
@@ -142,12 +179,12 @@
     // can't rewrite the href it just produced.
     var links = [];
     escaped = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (match, label, url) {
-      links.push('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + " ↗</a>");
+      links.push('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + " â†—</a>");
       return "\u0000LINK" + (links.length - 1) + "\u0000";
     });
     escaped = escaped.replace(
       /(https?:\/\/[^\s<"]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
+      '<a href="$1" target="_blank" rel="noopener noreferrer">$1 â†—</a>'
     );
     escaped = escaped.replace(/\u0000LINK(\d+)\u0000/g, function (match, index) {
       return links[Number(index)] || "";
@@ -208,7 +245,7 @@
   }
 
   function bulletLine(line) {
-    return /^\s*[-*•]\s+(.*)$/.exec(line || "");
+    return /^\s*[-*â€¢]\s+(.*)$/.exec(line || "");
   }
 
   function numberedLine(line) {
@@ -268,10 +305,10 @@
     return html;
   }
 
-  // Keep a fee range ("INR 1,50,000 – INR 2,75,000") on one line so a narrow
+  // Keep a fee range ("INR 1,50,000 â€“ INR 2,75,000") on one line so a narrow
   // table column can't split a figure across rows.
   function keepFiguresTogether(html) {
-    return html.replace(/(?:INR|Rs\.?)\s?[\d,]+\s?[–—-]\s?(?:INR\s?|Rs\.?\s?)?[\d,]+/g, function (match) {
+    return html.replace(/(?:INR|Rs\.?)\s?[\d,]+\s?[â€“â€”-]\s?(?:INR\s?|Rs\.?\s?)?[\d,]+/g, function (match) {
       return match.replace(/ /g, "\u00a0");
     });
   }
@@ -324,6 +361,11 @@
       ".vv-welcome-sub{font-size:14px;color:#64748b;line-height:1.5;margin:0 0 16px}" +
       ".vv-quick-title{font-size:13px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.6px;margin:0 0 12px;display:flex;align-items:center;gap:6px}" +
       ".vv-quick-title svg{width:14px;height:14px;color:#ff6803}" +
+      ".vv-tab-desc{font-size:13px;color:#5b6470;line-height:1.4;margin:0 0 10px}" +
+      ".vv-subpill-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}" +
+      ".vv-subpill{border:1px solid #e3e6ea;background:#fff;color:#1e293b;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;transition:all .2s}" +
+      ".vv-subpill:hover{border-color:#ff6803;color:#ff6803}" +
+      ".vv-subpill.active{background:#ff6803;border-color:#ff6803;color:#fff}" +
       ".vv-prompts-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}" +
       ".vv-prompt-item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:13px;color:#1e293b;display:grid;grid-template-columns:28px minmax(0,1fr) 18px;gap:8px;align-items:center;min-height:76px;cursor:pointer;transition:all .2s;text-align:left}" +
       ".vv-prompt-item:hover{border-color:#ff6803;background:#f8fafc;transform:translateY(-1px)}" +
@@ -447,10 +489,8 @@
       '<div class="vv-topic-pills" id="vv-topic-pills">' +
       '<button class="vv-topic-pill active" data-index="0">Colleges</button>' +
       '<button class="vv-topic-pill" data-index="1">Exams</button>' +
-      '<button class="vv-topic-pill" data-index="2">Compare</button>' +
+      '<button class="vv-topic-pill" data-index="2">Comparisons</button>' +
       '<button class="vv-topic-pill" data-index="3">Top Colleges</button>' +
-      '<button class="vv-topic-pill" data-index="4">Courses</button>' +
-      '<button class="vv-topic-pill" data-index="5">Counselling</button>' +
       '</div>' +
       '</div>' +
       '</header>' +
@@ -556,10 +596,10 @@
         (cardData.recognition && cardData.recognition.length ? '<span class="vv-badge">' + escapeHtml(cardData.recognition.join(", ")) + '</span>' : '') +
         (cardData.courses && cardData.courses.length ? '<span class="vv-badge vv-badge-exam">' + escapeHtml(cardData.courses.join(", ")) + '</span>' : '') +
         '</div>' +
-        (cardData.scholarships ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Scholarships:</strong> ' + escapeHtml(decodeEntities(cardData.scholarships.slice(0, 500))) + (cardData.scholarships.length > 500 ? "…" : "") + '</div>' : '') +
-        (cardData.placements ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Placements:</strong> ' + escapeHtml(decodeEntities(cardData.placements.slice(0, 500))) + (cardData.placements.length > 500 ? "…" : "") + '</div>' : '') +
+        (cardData.scholarships ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Scholarships:</strong> ' + escapeHtml(decodeEntities(cardData.scholarships.slice(0, 500))) + (cardData.scholarships.length > 500 ? "â€¦" : "") + '</div>' : '') +
+        (cardData.placements ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Placements:</strong> ' + escapeHtml(decodeEntities(cardData.placements.slice(0, 500))) + (cardData.placements.length > 500 ? "â€¦" : "") + '</div>' : '') +
         '<div class="vv-card-actions">' +
-        '<a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a>' +
+        '<a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a>' +
         '<button class="vv-btn-sm vv-btn-secondary vv-predict-trigger">Check Cutoff</button>' +
         '</div>';
 
@@ -578,7 +618,7 @@
         '<h4 class="vv-card-title">' + escapeHtml(cardData.title || "Exam Alert") + '</h4>' +
         '<p class="vv-card-sub">' + escapeHtml(cardData.summary || cardData.date || "") + '</p>' +
         (cardData.url
-          ? '<div class="vv-card-actions"><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.url, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a></div>'
+          ? '<div class="vv-card-actions"><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.url, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a></div>'
           : "");
       messagesEl.appendChild(card);
     }
@@ -609,10 +649,10 @@
       }
       var html = '<h4 class="vv-card-title">' + escapeHtml(colleges[0].name) + ' vs ' + escapeHtml(colleges[1].name) + '</h4><div style="overflow-x:auto"><table style="width:100%;font-size:14px;border-collapse:collapse"><tr><th align="left"></th><th align="left">' + escapeHtml(colleges[0].name) + '</th><th align="left">' + escapeHtml(colleges[1].name) + '</th></tr>';
       fields.forEach(function (f) {
-        html += '<tr><td>' + escapeHtml(f.label) + '</td><td>' + escapeHtml(String(colleges[0][f.key] || "—")) + '</td><td>' + escapeHtml(String(colleges[1][f.key] || "—")) + '</td></tr>';
+        html += '<tr><td>' + escapeHtml(f.label) + '</td><td>' + escapeHtml(String(colleges[0][f.key] || "â€”")) + '</td><td>' + escapeHtml(String(colleges[1][f.key] || "â€”")) + '</td></tr>';
       });
-      html += '<tr><td>Fees</td><td colspan="2"><span class="vv-card-sub">Not in VidyaVision data — see profiles below</span></td></tr>';
-      html += '<tr><td>Profile</td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[0].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View ↗</a></td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[1].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View ↗</a></td></tr>';
+      html += '<tr><td>Fees</td><td colspan="2"><span class="vv-card-sub">Not in VidyaVision data â€” see profiles below</span></td></tr>';
+      html += '<tr><td>Profile</td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[0].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View â†—</a></td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[1].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View â†—</a></td></tr>';
       card.innerHTML = html + '</table></div>';
       messagesEl.appendChild(card);
     }
@@ -629,11 +669,11 @@
         if (c.coEdStatus) badges.push(escapeHtml(c.coEdStatus));
         if (c.minorityStatus) badges.push(escapeHtml(c.minorityStatus));
         if (c.recognition && c.recognition.length) badges.push(escapeHtml(c.recognition.join(", ")));
-        html += '<div style="padding:10px 0;border-top:1px solid #f1f5f9"><strong style="font-size:15px">' + escapeHtml(c.name) + '</strong><br><span class="vv-card-sub">' + escapeHtml(c.location || "") + (badges.length ? " · " + badges.join(" · ") : "") + '</span>' +
+        html += '<div style="padding:10px 0;border-top:1px solid #f1f5f9"><strong style="font-size:15px">' + escapeHtml(c.name) + '</strong><br><span class="vv-card-sub">' + escapeHtml(c.location || "") + (badges.length ? " Â· " + badges.join(" Â· ") : "") + '</span>' +
           (c.specializations && c.specializations.length ? '<br><span class="vv-card-sub">Branches: ' + escapeHtml(c.specializations.join(", ")) + '</span>' : '') +
           (c.courses && c.courses.length ? '<br><span class="vv-card-sub">Courses: ' + escapeHtml(c.courses.slice(0, 6).join(", ")) + (c.courses.length > 6 ? " +"+ (c.courses.length - 6) + " more" : "") + '</span>' : '') +
-          (c.fees ? '<br><span class="vv-card-sub" style="color:#166534"><strong>Fees:</strong> ' + escapeHtml(decodeEntities(c.fees.slice(0, 200))) + (c.fees.length > 200 ? "…" : "") + '</span>' : '') +
-          '<br><a class="vv-btn-sm" style="margin-top:8px" href="' + escapeHtml(safeHttpUrl(c.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a></div>';
+          (c.fees ? '<br><span class="vv-card-sub" style="color:#166534"><strong>Fees:</strong> ' + escapeHtml(decodeEntities(c.fees.slice(0, 200))) + (c.fees.length > 200 ? "â€¦" : "") + '</span>' : '') +
+          '<br><a class="vv-btn-sm" style="margin-top:8px" href="' + escapeHtml(safeHttpUrl(c.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a></div>';
       });
       card.innerHTML = html;
       messagesEl.appendChild(card);
@@ -686,55 +726,27 @@
       showMessageAtTop(card);
     }
 
+    var TAB_KEYS = ["colleges", "exams", "comparisons", "topColleges"];
+
+    var TAB_ICONS = {
+      colleges: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>',
+      exams: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
+      comparisons: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
+      topColleges: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>'
+    };
+
     function renderWelcomeScreen(topicKey) {
       messagesEl.innerHTML = "";
       chatStarted = false;
 
-      var isCollegeTopic = !topicKey || topicKey === "colleges";
-      var topicQueries = (PROMPT_DATA.colleges && PROMPT_DATA.colleges.all) || [];
-      var iconKey = "colleges";
-      if (topicKey) {
-        switch (topicKey) {
-          case "colleges":
-            topicQueries = (PROMPT_DATA.colleges && PROMPT_DATA.colleges.all) || [];
-            iconKey = "colleges";
-            break;
-          case "exams":
-            topicQueries = (PROMPT_DATA.exams && PROMPT_DATA.exams.all) || [];
-            iconKey = "exams";
-            break;
-          case "comparisons":
-            topicQueries = (PROMPT_DATA.comparisons && PROMPT_DATA.comparisons.all) || [];
-            iconKey = "colleges";
-            break;
-          case "topColleges":
-            topicQueries = (PROMPT_DATA.topColleges && PROMPT_DATA.topColleges.all) || [];
-            iconKey = "colleges";
-            break;
-          case "courses":
-            topicQueries = (PROMPT_DATA.courses && PROMPT_DATA.courses.all) || [];
-            iconKey = "courses";
-            break;
-          case "counselling":
-            topicQueries = ["Get free admission counselling", "Ask about management quota", "Ask about NRI quota admission", "Check cutoff ranks"];
-            iconKey = "counselling";
-            break;
-        }
-      }
+      var tab = TAB_KEYS.indexOf(topicKey) >= 0 ? topicKey : "colleges";
+      var data = PROMPT_DATA[tab];
+      var pillIndex = 0;
 
       var arrowSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
 
-      var icons = {
-        colleges: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>',
-        fees: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
-        placements: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7H4z"/></svg>',
-        exams: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
-        courses: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
-        counselling: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>'
-      };
-
       var wrap = document.createElement("div");
-      wrap.className = "vv-welcome" + (isCollegeTopic ? "" : " vv-welcome-compact");
+      wrap.className = "vv-welcome" + (tab === "colleges" ? "" : " vv-welcome-compact");
 
       var inner = document.createElement("div");
       inner.className = "vv-welcome-inner";
@@ -743,20 +755,19 @@
       contentEl.className = "vv-welcome-content";
 
       contentEl.innerHTML =
-        (isCollegeTopic
+        (tab === "colleges"
           ? '<h1>Explore Colleges with <span class="vv-accent">VidyaVisionGPT</span></h1>' +
             '<p class="vv-welcome-sub">Get quick, accurate information on admissions, fees, placements, cutoffs and more.</p>'
           : "") +
-        '<h3 class="vv-quick-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v7M12 21v7M1 12h7M21 12h7"></path></svg>Quick Queries</h3>' +
+        '<p class="vv-tab-desc">' + escapeHtml(data.description) + '</p>' +
+        '<div class="vv-subpill-row" id="vv-subpill-row"></div>' +
         '<div class="vv-prompts-list" id="vv-prompts-list"></div>';
 
-      var promptList = contentEl.querySelector("#vv-prompts-list");
-      var queries = topicQueries;
-      queries.forEach(function(q) {
+      function makeChip(q) {
         var item = document.createElement("button");
         item.className = "vv-prompt-item";
         item.setAttribute("data-query", escapeHtml(q));
-        item.innerHTML = icons[iconKey] + '<span>' + escapeHtml(q) + '</span>' +
+        item.innerHTML = (TAB_ICONS[tab] || TAB_ICONS.colleges) + '<span>' + escapeHtml(q) + '</span>' +
           '<div class="vv-prompt-arrow">' + arrowSvg + '</div>';
         item.addEventListener("click", function(e) {
           e.preventDefault();
@@ -766,8 +777,37 @@
           if (bubble) bubble.setAttribute("aria-expanded", "true");
           sendMessage(q);
         });
-        promptList.appendChild(item);
-      });
+        return item;
+      }
+
+      function renderChips() {
+        var list = contentEl.querySelector("#vv-prompts-list");
+        list.innerHTML = "";
+        (data.pills[pillIndex].queries || []).forEach(function(q) {
+          list.appendChild(makeChip(q));
+        });
+      }
+
+      function renderSubpills() {
+        var row = contentEl.querySelector("#vv-subpill-row");
+        row.innerHTML = "";
+        data.pills.forEach(function(p, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "vv-subpill" + (i === pillIndex ? " active" : "");
+          b.setAttribute("aria-pressed", i === pillIndex ? "true" : "false");
+          b.textContent = p.label;
+          b.addEventListener("click", function() {
+            pillIndex = i;
+            renderSubpills();
+            renderChips();
+          });
+          row.appendChild(b);
+        });
+      }
+
+      renderSubpills();
+      renderChips();
 
       inner.appendChild(contentEl);
       wrap.appendChild(inner);
@@ -870,7 +910,7 @@
     topicPillsEl.querySelectorAll(".vv-topic-pill").forEach(function(pill) {
       pill.addEventListener("click", function() {
         var index = parseInt(pill.getAttribute("data-index"), 10);
-        var key = ["colleges", "exams", "comparisons", "topColleges", "courses", "counselling"][index];
+        var key = ["colleges", "exams", "comparisons", "topColleges"][index];
         topicPillsEl.querySelectorAll(".vv-topic-pill").forEach(function(p) {
           p.classList.remove("active");
           p.style.background = "";
@@ -887,64 +927,6 @@
         renderWelcomeScreen(key);
       });
     });
-
-    function renderPromptListForKey(key) {
-      var listEl = document.getElementById("vv-prompts-list");
-      if (!listEl) return;
-      listEl.innerHTML = "";
-      var queries = [];
-      var iconKey = "colleges";
-      switch (key) {
-        case "colleges":
-          queries = PROMPT_DATA.colleges && PROMPT_DATA.colleges.all;
-          iconKey = "colleges";
-          break;
-        case "exams":
-          queries = PROMPT_DATA.exams && PROMPT_DATA.exams.all;
-          iconKey = "exams";
-          break;
-        case "comparisons":
-          queries = PROMPT_DATA.comparisons && PROMPT_DATA.comparisons.all;
-          iconKey = "colleges";
-          break;
-        case "topColleges":
-          queries = PROMPT_DATA.topColleges && PROMPT_DATA.topColleges.all;
-          iconKey = "colleges";
-          break;
-        case "courses":
-          queries = PROMPT_DATA.courses && PROMPT_DATA.courses.all;
-          iconKey = "courses";
-          break;
-        case "counselling":
-          queries = ["Get free admission counselling", "Ask about management quota", "Ask about NRI quota admission", "Check cutoff ranks"];
-          iconKey = "counselling";
-          break;
-      }
-      var icons = {
-        colleges: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2M9 18h2M13 18h2"></path></svg>',
-        exams: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0-2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6M9 16h6"></path></svg>',
-        courses: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
-        counselling: '<svg class="vv-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>'
-      };
-      var iconSvg = icons[iconKey] || icons.colleges;
-      var arrowSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
-      (queries || []).forEach(function(q) {
-        var item = document.createElement("button");
-        item.className = "vv-prompt-item";
-        item.setAttribute("data-query", escapeHtml(q));
-        item.innerHTML = iconSvg + '<span>' + escapeHtml(q) + '</span>' +
-          '<div class="vv-prompt-arrow">' + arrowSvg + '</div>';
-        item.addEventListener("click", function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          opened = true;
-          panel.classList.add("vv-open");
-          if (bubble) bubble.setAttribute("aria-expanded", "true");
-          sendMessage(q);
-        });
-        listEl.appendChild(item);
-      });
-    }
 
     sendBtn.addEventListener("click", function() { sendMessage(); });
     input.addEventListener("keydown", function (e) {
