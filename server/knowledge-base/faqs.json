@@ -1,7 +1,7 @@
 [
   {
     "q": "What is VidyaVision?",
-    "a": "VidyaVision (vidyavision.com) is an educational information portal — described by the company as 'India's Educational WIKI'. It's a single destination for college/university profiles, entrance exam details, results, question papers, career guidance, education loan info, and college predictor tools, covering engineering, management, medical, law and more."
+    "a": "VidyaVision (vidyavision.com) is an educational information portal — described by the company as 'India's Educational WIKI'. It's a single destination for college/university profiles, entrance exam details, results, question papers, career guidance, and education loan info, covering engineering, management, medical, law and more."
   },
   {
     "q": "Does VidyaVision process my admission application directly?",
@@ -10,10 +10,6 @@
   {
     "q": "How do I contact VidyaVision for help?",
     "a": "Phone: 040-29881555. WhatsApp: +91 8121028607. Email: info@vidyavision.com. Or use the contact form at https://www.vidyavision.com/contact-us."
-  },
-  {
-    "q": "What is a College Predictor and how do I use one?",
-    "a": "A College Predictor tool takes your exam rank/percentile/score and tells you which colleges you're likely to get admission into. VidyaVision offers predictors for JEE Main, JEE Advanced, and several state exams (TG EAPCET, AP EAPCET, WBJEE, KEAM, GUJCET, ECET and more), plus a General College Predictor at https://www.vidyavision.com/college-predictor."
   },
   {
     "q": "What kind of courses can I find colleges for on VidyaVision?",

@@ -22,14 +22,11 @@ function normalizeHinglish(text) {
 
 function classifyIntent(text) {
   const t = normalizeHinglish(text);
-  if (/(gate\b.*(score|predict|cutoff|eligible|chance))|((predict|cutoff|eligible).*gate)|(\bgate\b.*\d{2,4})/.test(t)) {
-    return { intent: "gate-predictor", confidence: 0.9 };
-  }
+  // Predictor functionality removed per client: no gate-predictor or
+  // admission-chances intents — score/chance questions fall through to the
+  // cutoffs/exams/general intents below (cutoff info is still answerable).
   if (/(\bvs\b|versus|compare|compared? to|fee difference|which .* or .*college|better (placements?|facilit\w*|colleges?|nirf|rank\w*))/.test(t) && /(college|universit|institute|placement|facilit|fee|nirf|rank)/.test(t)) {
     return { intent: "compare", confidence: 0.9 };
-  }
-  if (/(my chances|chance of|probability|can i get|will i get).*(rank|score|percentile|\d)/.test(t)) {
-    return { intent: "admission-chances", confidence: 0.85 };
   }
   if (/(eapcet|eamcet)/.test(t) && /(colleges?|universit\w*|institutes?)/.test(t)) {
     return { intent: "top-colleges", confidence: 0.8 };

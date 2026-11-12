@@ -4,13 +4,22 @@ const R = require("./retrieval");
 
 test("normalize hinglish + intents", () => {
   assert.strictEqual(R.normalizeHinglish("GATE score kitna chahiye?"), "gate score how much chahiye");
-  assert.strictEqual(R.classifyIntent("predict colleges for GATE score 450 under OBC").intent, "gate-predictor");
+  // predictor functionality removed per client: no gate-predictor/admission-chances intents
+  assert.notStrictEqual(R.classifyIntent("predict colleges for GATE score 450 under OBC").intent, "gate-predictor");
+  assert.notStrictEqual(R.classifyIntent("What are my chances with AP EAMCET rank 12000 under BC-B?").intent, "admission-chances");
   assert.strictEqual(R.classifyIntent("what are hostel facilities?").intent, "facility");
+});
+test("no predictor intents are produced", () => {
+  for (const q of ["I got 320 GATE score predictor", "predict colleges for gate score 85",
+    "gate 340 score which colleges", "admission chances with 70 rank in JEE Main"]) {
+    const r = R.classifyIntent(q);
+    assert.notStrictEqual(r.intent, "gate-predictor");
+    assert.notStrictEqual(r.intent, "admission-chances");
+  }
 });
 test("parity intents: compare, chances, top-colleges, scholarships", () => {
   assert.strictEqual(R.classifyIntent("GGU Rajahmundry vs Aditya University placements?").intent, "compare");
   assert.strictEqual(R.classifyIntent("Which has better placements, IIT Bombay or IIT Delhi?").intent, "compare");
-  assert.strictEqual(R.classifyIntent("What are my chances with AP EAMCET rank 12000 under BC-B?").intent, "admission-chances");
   assert.strictEqual(R.classifyIntent("B.Tech colleges in East Godavari").intent, "top-colleges");
   assert.strictEqual(R.classifyIntent("Top B.Tech colleges in Mumbai").intent, "top-colleges");
   assert.strictEqual(R.classifyIntent("Show colleges for CSE").intent, "top-colleges");

@@ -3,8 +3,8 @@
     "id": "vidyavision-site-services",
     "title": "VidyaVision education portal services",
     "category": "portal",
-    "summary": "VidyaVision helps students explore colleges, entrance exams, board exams, results, question papers, study abroad options, education loans, articles, education news, college reviews, college predictors, rank predictors, and career guidance.",
-    "topics": ["colleges", "entrance exams", "board exams", "results", "question papers", "study abroad", "education loans", "articles", "news", "college reviews", "college predictor", "rank predictor", "career guidance"],
+    "summary": "VidyaVision helps students explore colleges, entrance exams, board exams, results, question papers, study abroad options, education loans, articles, education news, college reviews, and career guidance.",
+    "topics": ["colleges", "entrance exams", "board exams", "results", "question papers", "study abroad", "education loans", "articles", "news", "college reviews", "career guidance"],
     "url": "https://www.vidyavision.com/"
   },
   {
@@ -22,14 +22,6 @@
     "summary": "VidyaVision provides entrance-exam pages across engineering, management, law, pharmacy, medical, hotel management, and other streams. Examples displayed on the portal include GATE, JEE Main, JEE Advanced, BITSAT, AP EAPCET, TG EAPCET, CAT, XAT, CMAT, MAT, AP ICET, TG ICET, CLAT, LSAT, AILET, AP LAWCET, NEET, and NCHMCT JEE.",
     "topics": ["exam dates", "exam eligibility", "exam pattern", "syllabus", "application form", "admit card", "counselling", "cutoff", "GATE", "JEE Main", "JEE Advanced", "BITSAT", "AP EAPCET", "TG EAPCET", "CAT", "XAT", "CMAT", "MAT", "AP ICET", "TG ICET", "CLAT", "LSAT", "AILET", "AP LAWCET", "NEET"],
     "url": "https://www.vidyavision.com/entrance-exams"
-  },
-  {
-    "id": "vidyavision-predictor-tools",
-    "title": "College and rank predictor tools",
-    "category": "tools",
-    "summary": "VidyaVision offers college-predictor and rank-predictor tools to help students estimate possible colleges. Predictor coverage shown on the portal includes AP EAPCET, AP ECET, TG EAPCET, TG ECET, AP ICET, TG ICET, JEE Main, JEE Advanced, NEET UG, AP PGECET, AP POLYCET, TG POLYCET, GATE, IIT JAM, WBJEE, GUJCET, UPTAC, and KEAM.",
-    "topics": ["college predictor", "rank predictor", "AP EAPCET predictor", "TG EAPCET predictor", "JEE Main predictor", "NEET predictor", "ICET predictor", "GATE predictor", "college chances"],
-    "url": "https://www.vidyavision.com/college-predictors"
   },
   {
     "id": "vidyavision-results-resources",
