@@ -117,6 +117,34 @@ for (const u of universities) {
   }
 }
 
+// Exam data chunks so dates/results/eligibility questions retrieve exams.json's
+// own fields (previously the corpus had no exam entries at all).
+for (const exam of exams) {
+  const text = [
+    `Exam: ${exam.name}.`,
+    exam.fullForm && `Full form: ${exam.fullForm}.`,
+    exam.conductedBy && `Conducted by: ${exam.conductedBy}.`,
+    exam["for"] && `For: ${exam["for"]}.`,
+    exam.category && `Category: ${exam.category}.`,
+    exam.applicationStart && `Application start: ${exam.applicationStart}.`,
+    exam.applicationDeadline && `Application deadline: ${exam.applicationDeadline}.`,
+    exam.examDates && `Exam dates: ${exam.examDates}.`,
+    exam.resultExpected && `Result expected: ${exam.resultExpected}.`,
+    exam.eligibility && `Eligibility: ${exam.eligibility}.`,
+    exam.vidyavisionUrl && `Details: ${exam.vidyavisionUrl}.`,
+  ].filter(Boolean).join(" ");
+  chunks.push({
+    type: "exam",
+    id: exam.id,
+    // compact name ("AP EAMCET") so retrieveContext's name bonus matches the
+    // way users phrase it, instead of the full "AP EAMCET / EAPCET 2026"
+    name: exam.name.split("/")[0].replace(/20\d\d/, "").trim(),
+    text,
+    raw: exam,
+    searchText: `${exam.name} ${exam.fullForm || ""} ${exam.id} ${text}`.toLowerCase(),
+  });
+}
+
 
 const STOPWORDS = new Set([
   "the", "a", "an", "is", "are", "for", "of", "to", "in", "on", "and", "or",
@@ -153,7 +181,7 @@ function retrieveContext(query, maxChunks = 8) {
     return "";
   }
 
-  const q = String(query).toLowerCase();
+  const q = String(query).toLowerCase().replace(/\beapcet\b/g, "eamcet");
   const scored = chunks.map((chunk) => {
     let score = 0;
     for (const token of queryTokens) {
