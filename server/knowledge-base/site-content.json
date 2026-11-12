@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vidyavision-site-services",
+    "title": "VidyaVision education portal services",
+    "category": "portal",
+    "summary": "VidyaVision helps students explore colleges, entrance exams, board exams, results, question papers, study abroad options, education loans, articles, education news, college reviews, college predictors, rank predictors, and career guidance.",
+    "topics": ["colleges", "entrance exams", "board exams", "results", "question papers", "study abroad", "education loans", "articles", "news", "college reviews", "college predictor", "rank predictor", "career guidance"],
+    "url": "https://www.vidyavision.com/"
+  },
+  {
+    "id": "vidyavision-course-catalog",
+    "title": "Courses and college categories on VidyaVision",
+    "category": "courses",
+    "summary": "The portal organizes college information for Engineering, Management, Law, Medical, Pharmacy, Computers, Science, Hotel Management, Commerce, Architecture, Arts, Fashion Designing, and other higher-education categories. Students can browse colleges by course and by state.",
+    "topics": ["engineering", "management", "mba", "law", "medical", "mbbs", "pharmacy", "bpharm", "computers", "mca", "bca", "science", "hotel management", "commerce", "architecture", "arts", "fashion designing", "college by state"],
+    "url": "https://www.vidyavision.com/colleges"
+  },
+  {
+    "id": "vidyavision-exam-catalog",
+    "title": "Entrance exam information",
+    "category": "exams",
+    "summary": "VidyaVision provides entrance-exam pages across engineering, management, law, pharmacy, medical, hotel management, and other streams. Examples displayed on the portal include GATE, JEE Main, JEE Advanced, BITSAT, AP EAPCET, TG EAPCET, CAT, XAT, CMAT, MAT, AP ICET, TG ICET, CLAT, LSAT, AILET, AP LAWCET, NEET, and NCHMCT JEE.",
+    "topics": ["exam dates", "exam eligibility", "exam pattern", "syllabus", "application form", "admit card", "counselling", "cutoff", "GATE", "JEE Main", "JEE Advanced", "BITSAT", "AP EAPCET", "TG EAPCET", "CAT", "XAT", "CMAT", "MAT", "AP ICET", "TG ICET", "CLAT", "LSAT", "AILET", "AP LAWCET", "NEET"],
+    "url": "https://www.vidyavision.com/entrance-exams"
+  },
+  {
+    "id": "vidyavision-predictor-tools",
+    "title": "College and rank predictor tools",
+    "category": "tools",
+    "summary": "VidyaVision offers college-predictor and rank-predictor tools to help students estimate possible colleges. Predictor coverage shown on the portal includes AP EAPCET, AP ECET, TG EAPCET, TG ECET, AP ICET, TG ICET, JEE Main, JEE Advanced, NEET UG, AP PGECET, AP POLYCET, TG POLYCET, GATE, IIT JAM, WBJEE, GUJCET, UPTAC, and KEAM.",
+    "topics": ["college predictor", "rank predictor", "AP EAPCET predictor", "TG EAPCET predictor", "JEE Main predictor", "NEET predictor", "ICET predictor", "GATE predictor", "college chances"],
+    "url": "https://www.vidyavision.com/college-predictors"
+  },
+  {
+    "id": "vidyavision-results-resources",
+    "title": "Results, question papers, and education-loan resources",
+    "category": "resources",
+    "summary": "The portal provides latest-result listings, notifications, time tables, entrance-exam question papers, and education-loan resources. Question-paper coverage includes national and state exams such as CAT, GATE, IIT-JEE, JEE Main, JEE Advanced, CMAT, XAT, CLAT, AP EAPCET, TG EAPCET, AP ICET, TG ICET, AP TET, TG TET, AP POLYCET, TG POLYCET, and AP ECET. Education-loan pages cover major banks and lenders.",
+    "topics": ["results", "notifications", "time tables", "question papers", "previous papers", "education loan", "SBI loan", "HDFC loan", "bank loan"],
+    "url": "https://www.vidyavision.com/"
+  },
+  {
+    "id": "vidyavision-study-abroad-careers",
+    "title": "Study abroad and career planning",
+    "category": "guidance",
+    "summary": "VidyaVision has study-abroad information for the USA, Canada, Australia, New Zealand, the UK, Singapore, Germany, and Ireland. It also publishes career-guidance articles and education news to support course and career decisions.",
+    "topics": ["study abroad", "USA", "Canada", "Australia", "New Zealand", "UK", "Singapore", "Germany", "Ireland", "career guidance", "career options", "education news"],
+    "url": "https://www.vidyavision.com/study-abroad"
+  },
+  {
+    "id": "vidyavision-college-research",
+    "title": "College discovery and reviews",
+    "category": "colleges",
+    "summary": "Students can use VidyaVision to find colleges by course or state, view college profiles, compare admissions information, and read student and alumni college reviews. The portal also lists NIRF ranking pages for selected fields.",
+    "topics": ["find college", "college profile", "college reviews", "alumni reviews", "NIRF ranking", "compare colleges", "college admissions"],
+    "url": "https://www.vidyavision.com/colleges"
+  }
+]

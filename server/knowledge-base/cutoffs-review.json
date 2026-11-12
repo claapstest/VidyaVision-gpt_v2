@@ -1,0 +1,50 @@
+[
+  {
+    "collegeId": "saveetha-amaravati-university",
+    "collegeName": "Saveetha Amaravati University",
+    "exam": "GATE",
+    "profileUrl": "https://www.vidyavision.com/college/saveetha-amaravati-university",
+    "confidence": "low",
+    "rows": [
+      {
+        "program": "GATE",
+        "category": "OC",
+        "year": 2026,
+        "value": 50,
+        "kind": "score"
+      }
+    ]
+  },
+  {
+    "collegeId": "krea-university",
+    "collegeName": "KREA University",
+    "exam": "GATE",
+    "profileUrl": "https://www.vidyavision.com/college/krea-university",
+    "confidence": "low",
+    "rows": [
+      {
+        "program": "GATE",
+        "category": "OC",
+        "year": 2026,
+        "value": 1200,
+        "kind": "score"
+      }
+    ]
+  },
+  {
+    "collegeId": "krea-university",
+    "collegeName": "KREA University",
+    "exam": "GATE",
+    "profileUrl": "https://www.vidyavision.com/college/krea-university",
+    "confidence": "low",
+    "rows": [
+      {
+        "program": "GATE",
+        "category": "OC",
+        "year": 2026,
+        "value": 40,
+        "kind": "score"
+      }
+    ]
+  }
+]

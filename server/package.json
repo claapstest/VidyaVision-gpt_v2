@@ -1,0 +1,22 @@
+{
+  "name": "vidyavision-chatbot-server",
+  "version": "1.0.0",
+  "description": "Backend for the VidyaVision website chatbot (Q&A, university suggestions, lead capture)",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "import:site": "node scripts/import-vidyavision.js",
+    "import:telangana": "node scripts/scrape-telangana-colleges.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+server/node_modules/
+server/.env
+.superpowers/
+.playwright-mcp/
+*.log
+server-out.txt
+server-err.txt
+# old duplicate project copy with its own .git — not part of this repo
+chatbot website/
