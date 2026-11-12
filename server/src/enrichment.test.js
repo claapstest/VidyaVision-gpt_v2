@@ -15,7 +15,10 @@ test("pickFaqs prefers FAQs relevant to the question", () => {
 });
 
 test("buildRelatedLinks uses only truthy KB urls", () => {
-  assert.deepEqual(buildRelatedLinks({ college: { name: "X" } }), []);
+  // a college object without a profile url still gets the fallback block
+  assert.deepEqual(buildRelatedLinks({ college: { name: "X" } }), [
+    { label: "Explore colleges on VidyaVision", url: "https://www.vidyavision.com/" },
+  ]);
   assert.deepEqual(
     buildRelatedLinks({ college: { name: "X", vidyavisionProfileUrl: "https://www.vidyavision.com/u/x" } })[0],
     { label: "X — VidyaVision profile", url: "https://www.vidyavision.com/u/x" }
