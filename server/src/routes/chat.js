@@ -389,6 +389,11 @@ router.post("/", async (req, res) => {
           const messages = [{ role: "system", content: systemPrompt }, ...session.history];
           try {
             rawReply = await chatComplete(messages);
+            // Shiksha always shows follow-up suggestions; if the model skipped
+            // them, fall back to two always-answerable chips.
+            if (!/\[\[SUGGESTIONS\]\]/.test(rawReply)) {
+              rawReply += '\n\n[[SUGGESTIONS]]["Which engineering colleges can I explore in Telangana?","Talk to Counselor"][[/SUGGESTIONS]]';
+            }
           } catch (e) {
             console.error("[chat] LLM failed, using local fallback:", e.message);
             rawReply = "I’m having trouble reaching the answer service right now. Please try again in a moment.";

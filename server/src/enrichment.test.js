@@ -20,6 +20,11 @@ test("buildRelatedLinks uses only truthy KB urls", () => {
     buildRelatedLinks({ college: { name: "X", vidyavisionProfileUrl: "https://www.vidyavision.com/u/x" } })[0],
     { label: "X — VidyaVision profile", url: "https://www.vidyavision.com/u/x" }
   );
+  // nothing matched at all → real VidyaVision directory link, so every answer
+  // has a Related Links block like Shiksha's
+  assert.deepEqual(buildRelatedLinks(), [
+    { label: "Explore colleges on VidyaVision", url: "https://www.vidyavision.com/" },
+  ]);
   const both = buildRelatedLinks({
     college: { name: "X", vidyavisionProfileUrl: "https://www.vidyavision.com/u/x" },
     exam: { name: "AP EAMCET 2026", vidyavisionUrl: "https://www.vidyavision.com/entrance-exam/ap-eamcet" },

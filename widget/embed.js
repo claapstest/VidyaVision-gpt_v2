@@ -151,7 +151,7 @@
 
   // Scraped knowledge-base text carries HTML entities ("&ndash;", "&amp;");
   // show the real character instead of the entity code.
-  var ENTITIES = { "&ndash;": "â€“", "&mdash;": "â€”", "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lsquo;": "â€˜", "&rsquo;": "â€™", "&ldquo;": "â€œ", "&rdquo;": "â€" };
+  var ENTITIES = { "&ndash;": "–", "&mdash;": "—", "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lsquo;": "‘", "&rsquo;": "’", "&ldquo;": "“", "&rdquo;": "”" };
 
   function decodeEntities(str) {
     return String(str == null ? "" : str).replace(/&(?:ndash|mdash|nbsp|amp|quot|#39|lsquo|rsquo|ldquo|rdquo);/g, function (m) {
@@ -179,12 +179,12 @@
     // can't rewrite the href it just produced.
     var links = [];
     escaped = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (match, label, url) {
-      links.push('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + " â†—</a>");
+      links.push('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + " ↗</a>");
       return "\u0000LINK" + (links.length - 1) + "\u0000";
     });
     escaped = escaped.replace(
       /(https?:\/\/[^\s<"]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1 â†—</a>'
+      '<a href="$1" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
     );
     escaped = escaped.replace(/\u0000LINK(\d+)\u0000/g, function (match, index) {
       return links[Number(index)] || "";
@@ -245,7 +245,7 @@
   }
 
   function bulletLine(line) {
-    return /^\s*[-*â€¢]\s+(.*)$/.exec(line || "");
+    return /^\s*[-*•]\s+(.*)$/.exec(line || "");
   }
 
   function numberedLine(line) {
@@ -305,10 +305,10 @@
     return html;
   }
 
-  // Keep a fee range ("INR 1,50,000 â€“ INR 2,75,000") on one line so a narrow
+  // Keep a fee range ("INR 1,50,000 – INR 2,75,000") on one line so a narrow
   // table column can't split a figure across rows.
   function keepFiguresTogether(html) {
-    return html.replace(/(?:INR|Rs\.?)\s?[\d,]+\s?[â€“â€”-]\s?(?:INR\s?|Rs\.?\s?)?[\d,]+/g, function (match) {
+    return html.replace(/(?:INR|Rs\.?)\s?[\d,]+\s?[–—-]\s?(?:INR\s?|Rs\.?\s?)?[\d,]+/g, function (match) {
       return match.replace(/ /g, "\u00a0");
     });
   }
@@ -611,10 +611,10 @@
         (cardData.recognition && cardData.recognition.length ? '<span class="vv-badge">' + escapeHtml(cardData.recognition.join(", ")) + '</span>' : '') +
         (cardData.courses && cardData.courses.length ? '<span class="vv-badge vv-badge-exam">' + escapeHtml(cardData.courses.join(", ")) + '</span>' : '') +
         '</div>' +
-        (cardData.scholarships ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Scholarships:</strong> ' + escapeHtml(decodeEntities(cardData.scholarships.slice(0, 500))) + (cardData.scholarships.length > 500 ? "â€¦" : "") + '</div>' : '') +
-        (cardData.placements ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Placements:</strong> ' + escapeHtml(decodeEntities(cardData.placements.slice(0, 500))) + (cardData.placements.length > 500 ? "â€¦" : "") + '</div>' : '') +
+        (cardData.scholarships ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Scholarships:</strong> ' + escapeHtml(decodeEntities(cardData.scholarships.slice(0, 500))) + (cardData.scholarships.length > 500 ? "…" : "") + '</div>' : '') +
+        (cardData.placements ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Placements:</strong> ' + escapeHtml(decodeEntities(cardData.placements.slice(0, 500))) + (cardData.placements.length > 500 ? "…" : "") + '</div>' : '') +
         '<div class="vv-card-actions">' +
-        '<a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a>' +
+        '<a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a>' +
         '<button class="vv-btn-sm vv-btn-secondary vv-predict-trigger">Check Cutoffs</button>' +
         '<button class="vv-btn-sm vv-btn-secondary vv-compare-trigger">Compare</button>' +
         '<button class="vv-btn-sm vv-btn-secondary vv-counsel-trigger">Free Counselling</button>' +
@@ -641,7 +641,7 @@
         '<h4 class="vv-card-title">' + escapeHtml(cardData.title || "Exam Alert") + '</h4>' +
         '<p class="vv-card-sub">' + escapeHtml(cardData.summary || cardData.date || "") + '</p>' +
         (cardData.url
-          ? '<div class="vv-card-actions"><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.url, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a></div>'
+          ? '<div class="vv-card-actions"><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.url, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a></div>'
           : "");
       messagesEl.appendChild(card);
     }
@@ -672,10 +672,10 @@
       }
       var html = '<h4 class="vv-card-title">' + escapeHtml(colleges[0].name) + ' vs ' + escapeHtml(colleges[1].name) + '</h4><div style="overflow-x:auto"><table style="width:100%;font-size:14px;border-collapse:collapse"><tr><th align="left"></th><th align="left">' + escapeHtml(colleges[0].name) + '</th><th align="left">' + escapeHtml(colleges[1].name) + '</th></tr>';
       fields.forEach(function (f) {
-        html += '<tr><td>' + escapeHtml(f.label) + '</td><td>' + escapeHtml(String(colleges[0][f.key] || "â€”")) + '</td><td>' + escapeHtml(String(colleges[1][f.key] || "â€”")) + '</td></tr>';
+        html += '<tr><td>' + escapeHtml(f.label) + '</td><td>' + escapeHtml(String(colleges[0][f.key] || "—")) + '</td><td>' + escapeHtml(String(colleges[1][f.key] || "—")) + '</td></tr>';
       });
-      html += '<tr><td>Fees</td><td colspan="2"><span class="vv-card-sub">Not in VidyaVision data â€” see profiles below</span></td></tr>';
-      html += '<tr><td>Profile</td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[0].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View â†—</a></td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[1].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View â†—</a></td></tr>';
+      html += '<tr><td>Fees</td><td colspan="2"><span class="vv-card-sub">Not in VidyaVision data — see profiles below</span></td></tr>';
+      html += '<tr><td>Profile</td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[0].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View ↗</a></td><td><a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(colleges[1].applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View ↗</a></td></tr>';
       card.innerHTML = html + '</table></div>';
       messagesEl.appendChild(card);
     }
@@ -692,11 +692,11 @@
         if (c.coEdStatus) badges.push(escapeHtml(c.coEdStatus));
         if (c.minorityStatus) badges.push(escapeHtml(c.minorityStatus));
         if (c.recognition && c.recognition.length) badges.push(escapeHtml(c.recognition.join(", ")));
-        html += '<div style="padding:10px 0;border-top:1px solid #f1f5f9"><strong style="font-size:15px">' + escapeHtml(c.name) + '</strong><br><span class="vv-card-sub">' + escapeHtml(c.location || "") + (badges.length ? " Â· " + badges.join(" Â· ") : "") + '</span>' +
+        html += '<div style="padding:10px 0;border-top:1px solid #f1f5f9"><strong style="font-size:15px">' + escapeHtml(c.name) + '</strong><br><span class="vv-card-sub">' + escapeHtml(c.location || "") + (badges.length ? " · " + badges.join(" · ") : "") + '</span>' +
           (c.specializations && c.specializations.length ? '<br><span class="vv-card-sub">Branches: ' + escapeHtml(c.specializations.join(", ")) + '</span>' : '') +
           (c.courses && c.courses.length ? '<br><span class="vv-card-sub">Courses: ' + escapeHtml(c.courses.slice(0, 6).join(", ")) + (c.courses.length > 6 ? " +"+ (c.courses.length - 6) + " more" : "") + '</span>' : '') +
-          (c.fees ? '<br><span class="vv-card-sub" style="color:#166534"><strong>Fees:</strong> ' + escapeHtml(decodeEntities(c.fees.slice(0, 200))) + (c.fees.length > 200 ? "â€¦" : "") + '</span>' : '') +
-          '<br><a class="vv-btn-sm" style="margin-top:8px" href="' + escapeHtml(safeHttpUrl(c.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a></div>';
+          (c.fees ? '<br><span class="vv-card-sub" style="color:#166534"><strong>Fees:</strong> ' + escapeHtml(decodeEntities(c.fees.slice(0, 200))) + (c.fees.length > 200 ? "…" : "") + '</span>' : '') +
+          '<br><a class="vv-btn-sm" style="margin-top:8px" href="' + escapeHtml(safeHttpUrl(c.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a></div>';
       });
       card.innerHTML = html;
       messagesEl.appendChild(card);

@@ -38,6 +38,10 @@ function buildRelatedLinks({ college, exam } = {}) {
   if (exam && exam.vidyavisionUrl) {
     links.push({ label: `${exam.name} — dates & details`, url: exam.vidyavisionUrl });
   }
+  // Nothing matched → still give every answer a real link block, like Shiksha.
+  if (!links.length) {
+    links.push({ label: "Explore colleges on VidyaVision", url: "https://www.vidyavision.com/" });
+  }
   return links.slice(0, 3);
 }
 
