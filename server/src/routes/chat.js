@@ -9,6 +9,7 @@ const { buildRetrievalQuery } = require("../conversationContext");
 const { buildCollegeDataTable, buildProfileTable, isFullProfileQuestion, formatFee, cleanValue } = require("../profileTable");
 const { feePeriodNote } = require("../feeReply");
 const { decideQuestionScope } = require("../scopeGuard");
+const { pickFaqs, buildRelatedLinks, detectExam } = require("../enrichment");
 
 const router = express.Router();
 
@@ -189,7 +190,7 @@ router.post("/", async (req, res) => {
         if (session.history.length > MAX_HISTORY_MESSAGES) {
           session.history = session.history.slice(-MAX_HISTORY_MESSAGES);
         }
-        return { visibleReply: smallTalkReply, cards: [], suggestions: [] };
+        return { visibleReply: smallTalkReply, cards: [], suggestions: [], faqs: [], relatedLinks: [] };
       }
 
       const kbContext = retrieveContext(buildRetrievalQuery(session.history));
@@ -406,10 +407,25 @@ router.post("/", async (req, res) => {
         session.history = session.history.slice(-MAX_HISTORY_MESSAGES);
       }
 
-      return { visibleReply, cards, suggestions };
+      return {
+        visibleReply,
+        cards,
+        suggestions,
+        faqs: pickFaqs(message),
+        relatedLinks: buildRelatedLinks({
+          college: matchedColleges.length ? matchedColleges[0] : null,
+          exam: detectExam(message),
+        }),
+      };
     });
 
-    res.json({ reply: result.visibleReply, cards: result.cards, suggestions: result.suggestions });
+    res.json({
+      reply: result.visibleReply,
+      cards: result.cards,
+      suggestions: result.suggestions,
+      faqs: result.faqs,
+      relatedLinks: result.relatedLinks,
+    });
   } catch (err) {
     console.error("[chat] error:", err.message);
     res.status(500).json({
