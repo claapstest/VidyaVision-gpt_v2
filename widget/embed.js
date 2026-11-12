@@ -43,7 +43,25 @@
           "What is the MBA fee at Vignan University?",
           "Show the fee table for Aditya University"
         ] },
+        { label: "Rankings & NAAC", queries: [
+          "What is the NIRF ranking of GITAM University, Hyderabad?",
+          "What is the NIRF ranking of Osmania University?",
+          "What is the NAAC grade of Anurag University?",
+          "What is the NAAC grade of CMR College of Engineering & Technology?",
+          "Show the recognitions and approvals of KL University"
+        ] },
+        { label: "Reviews", queries: [
+          "Show reviews and ratings of GITAM University, Hyderabad",
+          "Show reviews and ratings of ICFAI University (IFHE)",
+          "Show reviews and ratings of Kamala Institute of Technology And Science"
+        ] },
+        { label: "FAQs", queries: [
+          "Show the FAQs of GITAM University, Hyderabad",
+          "Show the FAQs of Anurag University",
+          "Show the FAQs of Osmania University"
+        ] },
         { label: "Facility", queries: [
+          "What facilities does GITAM University, Hyderabad have?",
           "What are the hostel facilities like at GITAM University?",
           "Does KL University provide campus Wi-Fi and research labs?",
           "What sports and transport facilities are available at Vignan University?",

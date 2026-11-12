@@ -191,7 +191,7 @@ function squash(s) {
 function findColleges(text, limit = 2) {
   const raw = normalizeHinglish(text);
   const t = raw
-    .replace(/\b(compare|comparison|versus|vs|better|best|between|the|colleges?|universit\w*|institutes?|placements?|facility|facilities|fees?|tuition|cost|nirf|ranking|rankings?|which|what|is|are|has|have|with|for|and|or|difference|differ|about|details?|courses?|specializations?|scholarships?|hostel|admissions?|cutoffs?|tell|me|give|more|info|information)\b/g, " ")
+    .replace(/\b(compare|comparison|versus|vs|better|best|between|the|colleges?|universit\w*|institutes?|placements?|facility|facilities|fees?|tuition|cost|nirf|ranking|rankings?|which|what|is|are|has|have|with|for|and|or|difference|differ|about|details?|courses?|specializations?|scholarships?|hostel|admissions?|cutoffs?|tell|me|give|more|info|information|reviews?|ratings?|naac|grades?|faqs?|recogni[sz]\w*|accredit\w*|approvals?|infrastructure|amenities|frequently|asked|questions?)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   const unis = kbUniversities();
@@ -213,7 +213,10 @@ function findColleges(text, limit = 2) {
           longest = Math.max(longest, tok.length);
         }
       }
-      if (hay && rawPadded.includes(` ${squash(u.name)} `)) hits += 100;
+      // An exact full-name match wins; when two full names match ("GITAM
+      // University" inside "GITAM University, Hyderabad") the longer, more
+      // specific name wins.
+      if (hay && rawPadded.includes(` ${squash(u.name)} `)) hits += 100 + squash(u.name).length;
       return { u, hits, coverage: tokens.length ? hits / tokens.length : 0, longest };
     })
     .filter((s) => s.hits >= 2 || s.longest >= 5)

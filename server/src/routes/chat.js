@@ -10,6 +10,7 @@ const { buildCollegeDataTable, buildProfileTable, isFullProfileQuestion, formatF
 const { feePeriodNote } = require("../feeReply");
 const { decideQuestionScope } = require("../scopeGuard");
 const { pickFaqs, buildRelatedLinks, detectExam } = require("../enrichment");
+const { buildHighlightsAnswer, buildHighlightsSummaryTable } = require("../collegeHighlights");
 
 const router = express.Router();
 
@@ -427,12 +428,32 @@ router.post("/", async (req, res) => {
             answeredWithTable = true;
           }
         }
+        // NIRF / NAAC / recognitions / reviews / facilities / FAQ questions get
+        // their own tables from the college's profile (fee questions stay above).
+        let highlightSuggestions = null;
+        if (!answeredWithTable && !asksFees) {
+          const highlights = buildHighlightsAnswer(workbookProfile, message);
+          if (highlights) {
+            fromLlm = false;
+            rawReply = highlights.text;
+            highlightSuggestions = highlights.suggestions;
+            answeredWithTable = true;
+          }
+        }
+
         if (!answeredWithTable) rawReply = "";
 
         if (!answeredWithTable) {
           const programTable = profilePrograms.length ? buildProfileTable(profilePrograms, message) : "";
           const collegeDataTable = buildCollegeDataTable(workbookProfile, message);
-          const tables = [collegeDataTable, programTable].filter(Boolean).join("\n\n");
+          // "Tell me about X" also gets the one-table highlights overview.
+          const asksOverview = /\b(about|overview|details|everything|full profile|complete profile|highlights|profile of)\b/i.test(message);
+          const summaryTable = asksOverview ? buildHighlightsSummaryTable(workbookProfile) : "";
+          const tables = [
+            summaryTable && `**Key highlights — ${c.name}**\n\n${summaryTable}`,
+            collegeDataTable,
+            programTable,
+          ].filter(Boolean).join("\n\n");
           if (tables) {
             const fullProfile = isFullProfileQuestion(message);
             rawReply = `Here is the ${fullProfile ? "workbook profile" : "information"} listed for ${c.name}. Check the official profile for updates.\n\n${tables}\n\n[[COLLEGE_CARD]]{"id":"${c.id}"}[[/COLLEGE_CARD]]`;
@@ -447,7 +468,7 @@ router.post("/", async (req, res) => {
             .replace(/\[\[SUGGESTIONS\]\][\s\S]*?\[\[\/SUGGESTIONS\]\]/g, "")
             .trim();
           rawReply += `\n\n[[COLLEGE_CARD]]{"id":"${c.id}"}[[/COLLEGE_CARD]]`;
-          rawReply += '\n[[SUGGESTIONS]]["Talk to Counselor","Check Cutoffs","Compare with another college"][[/SUGGESTIONS]]';
+          rawReply += `\n[[SUGGESTIONS]]${JSON.stringify(highlightSuggestions || ["Talk to Counselor", "Check Cutoffs", "Compare with another college"])}[[/SUGGESTIONS]]`;
         } else if (!rawReply) {
           rawReply = `Here's what VidyaVision lists for ${c.name} (${c.location || "India"}). [[COLLEGE_CARD]]{"id":"${c.id}"}[[/COLLEGE_CARD]]\n\nThe card shows courses, fees and scholarships from the VidyaVision profile — open it for the full official figures. [[SUGGESTIONS]]["Talk to Counselor","Check Cutoffs","Compare with another college"][[/SUGGESTIONS]]`;
         }
