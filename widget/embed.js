@@ -449,7 +449,7 @@
       ".vv-faq-item{display:block;width:100%;text-align:left;background:none;border:none;padding:4px 0;font-size:13.5px;color:#334155;cursor:pointer}" +
       ".vv-faq-item:hover{color:#ff6803}" +
       ".vv-interested{font-size:12.5px;color:#64748b;margin:12px 0 4px}" +
-      /* Suggestion / follow-up pills */ +
+      /* Suggestion / follow-up pills */
       ".vv-interested-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}" +
       ".vv-tab-item{background:#fff;border:1px solid #e2e8f0;color:#223369;padding:8px 16px;border-radius:22px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}" +
       ".vv-tab-item:hover{background:#ff6803;color:#fff;border-color:#ff6803;transform:translateY(-1px);box-shadow:0 4px 10px rgba(255,104,3,0.25)}" +
@@ -868,6 +868,46 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId: sessionId, message: text })
         });
+        var contentType = (res.headers.get && res.headers.get("content-type")) || "";
+
+        if (res.ok && contentType.indexOf("text/plain") !== -1 && res.body && res.body.getReader) {
+          // LLM answer: the text streams word by word into one bubble. After
+          // the U+001E separator comes a JSON trailer with the cards,
+          // suggestions, FAQs and related links for this answer.
+          var SEP = String.fromCharCode(30);
+          var reader = res.body.getReader();
+          var decoder = new TextDecoder("utf-8");
+          var raw = "";
+          var shown = "";
+          var botEl = null;
+          while (true) {
+            var chunk = await reader.read();
+            if (chunk.done) break;
+            raw += decoder.decode(chunk.value, { stream: true });
+            var sepAt = raw.indexOf(SEP);
+            var visible = sepAt === -1 ? raw : raw.slice(0, sepAt);
+            if (visible && visible !== shown) {
+              shown = visible;
+              if (!botEl) {
+                hideTyping();
+                botEl = appendMessage(visible, "bot");
+              } else {
+                botEl.innerHTML = renderMessageHtml(visible);
+              }
+            }
+          }
+          raw += decoder.decode();
+          hideTyping();
+          if (!botEl) appendMessage("Something went wrong. Please try again.", "bot");
+          var metaAt = raw.indexOf(SEP);
+          var meta = null;
+          if (metaAt !== -1) {
+            try { meta = JSON.parse(raw.slice(metaAt + 1)); } catch (err) { meta = null; }
+          }
+          if (meta) renderAnswerExtras(meta);
+          return;
+        }
+
         var data = await res.json();
         hideTyping();
 
@@ -875,55 +915,7 @@
           appendMessage(data.error || "Something went wrong. Please try again.", "bot");
         } else {
           if (data.reply) appendMessage(data.reply, "bot");
-
-          if (Array.isArray(data.cards)) {
-            data.cards.forEach(function (c) {
-              if (c.type === "college") renderCollegeCard(c.data);
-              if (c.type === "leadForm") renderLeadFormCard(c.data ? c.data.title : "");
-              if (c.type === "examAlert") renderExamAlertCard(c.data);
-              if (c.type === "compare") renderCompare(c.data);
-              if (c.type === "top-colleges") renderTopColleges(c.data);
-            });
-          }
-
-          if (Array.isArray(data.relatedLinks) && data.relatedLinks.length) {
-            var rel = document.createElement("div");
-            rel.className = "vv-related";
-            rel.innerHTML = '<div class="vv-block-title">Related Links</div>';
-            data.relatedLinks.forEach(function (l) {
-              var a = document.createElement("a");
-              a.className = "vv-related-link";
-              a.href = safeHttpUrl(l.url, "https://www.vidyavision.com");
-              a.target = "_blank";
-              a.rel = "noopener";
-              a.textContent = l.label;
-              rel.appendChild(a);
-            });
-            messagesEl.appendChild(rel);
-          }
-
-          if (Array.isArray(data.faqs) && data.faqs.length) {
-            var faq = document.createElement("div");
-            faq.className = "vv-faq-block";
-            faq.innerHTML = '<div class="vv-block-title">FAQs</div>';
-            data.faqs.forEach(function (f) {
-              var btn = document.createElement("button");
-              btn.className = "vv-faq-item";
-              btn.type = "button";
-              btn.textContent = "\u27A4 " + f.q;
-              btn.addEventListener("click", function () { sendMessage(f.q); });
-              faq.appendChild(btn);
-            });
-            messagesEl.appendChild(faq);
-          }
-
-          if (Array.isArray(data.suggestions) && data.suggestions.length) {
-            var interested = document.createElement("div");
-            interested.className = "vv-interested";
-            interested.textContent = "You might be interested in:";
-            messagesEl.appendChild(interested);
-            renderSuggestions(data.suggestions);
-          }
+          renderAnswerExtras(data);
         }
       } catch (e) {
         hideTyping();
@@ -932,6 +924,59 @@
         sending = false;
         sendBtn.disabled = false;
         input.focus();
+      }
+    }
+
+    // Cards, related links, FAQs and follow-up suggestions shown under an
+    // answer, whether it arrived as JSON or streamed with a trailer.
+    function renderAnswerExtras(data) {
+      if (Array.isArray(data.cards)) {
+        data.cards.forEach(function (c) {
+          if (c.type === "college") renderCollegeCard(c.data);
+          if (c.type === "leadForm") renderLeadFormCard(c.data ? c.data.title : "");
+          if (c.type === "examAlert") renderExamAlertCard(c.data);
+          if (c.type === "compare") renderCompare(c.data);
+          if (c.type === "top-colleges") renderTopColleges(c.data);
+        });
+      }
+
+      if (Array.isArray(data.relatedLinks) && data.relatedLinks.length) {
+        var rel = document.createElement("div");
+        rel.className = "vv-related";
+        rel.innerHTML = '<div class="vv-block-title">Related Links</div>';
+        data.relatedLinks.forEach(function (l) {
+          var a = document.createElement("a");
+          a.className = "vv-related-link";
+          a.href = safeHttpUrl(l.url, "https://www.vidyavision.com");
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = l.label;
+          rel.appendChild(a);
+        });
+        messagesEl.appendChild(rel);
+      }
+
+      if (Array.isArray(data.faqs) && data.faqs.length) {
+        var faq = document.createElement("div");
+        faq.className = "vv-faq-block";
+        faq.innerHTML = '<div class="vv-block-title">FAQs</div>';
+        data.faqs.forEach(function (f) {
+          var btn = document.createElement("button");
+          btn.className = "vv-faq-item";
+          btn.type = "button";
+          btn.textContent = "\u27A4 " + f.q;
+          btn.addEventListener("click", function () { sendMessage(f.q); });
+          faq.appendChild(btn);
+        });
+        messagesEl.appendChild(faq);
+      }
+
+      if (Array.isArray(data.suggestions) && data.suggestions.length) {
+        var interested = document.createElement("div");
+        interested.className = "vv-interested";
+        interested.textContent = "You might be interested in:";
+        messagesEl.appendChild(interested);
+        renderSuggestions(data.suggestions);
       }
     }
 

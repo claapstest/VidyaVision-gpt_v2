@@ -14,6 +14,92 @@ const { pickFaqs, buildRelatedLinks, detectExam } = require("../enrichment");
 const router = express.Router();
 
 const sessions = new Map();
+
+const STREAM_MIN_CHAR_LENGTH = 40;
+const STREAM_BASE_MS = 35;
+const STREAM_PAUSE_AFTER_PERIOD_MS = 260;
+const STREAM_PAUSE_AFTER_COMMA_MS = 120;
+const STREAM_PAUSE_AFTER_NEWLINE_MS = 180;
+
+// Marks the end of the streamed text in a text/plain reply. Anything after it
+// is a JSON trailer with the cards and suggestions that belong to the reply,
+// so structured parts arrive in the same response as the streamed text.
+const STREAM_META_SEPARATOR = "\u001e";
+const STREAM_PUNCT_RE = /[.,:;!?)\]}]/;
+
+// Stream only replies whose text the LLM actually wrote; deterministic
+// card/compare/table replies stay as one JSON response.
+function isLlmReplyTurn(fromLlm, visibleReply) {
+  return Boolean(fromLlm) && String(visibleReply || "").trim().length >= STREAM_MIN_CHAR_LENGTH;
+}
+
+// Splits text into word, whitespace, punctuation and newline tokens. Each
+// token carries the extra pause to apply after it is written.
+// "1,00,000" or "8.5" stays one word: punctuation between digits is not a pause.
+function isNumericPunct(s, i) {
+  return /[.,]/.test(s[i]) && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "");
+}
+
+function splitStreamTokens(text) {
+  const tokens = [];
+  const s = String(text || "");
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === "\n") {
+      tokens.push({ text: "\n", pauseExtraMs: STREAM_PAUSE_AFTER_NEWLINE_MS });
+      i++;
+    } else if (/\s/.test(ch)) {
+      // Any whitespace except newline, including non-breaking and thin
+      // spaces (U+00A0, U+202F) that LLMs emit.
+      let run = "";
+      while (i < s.length && s[i] !== "\n" && /\s/.test(s[i])) run += s[i++];
+      tokens.push({ text: run, pauseExtraMs: 0 });
+    } else if (STREAM_PUNCT_RE.test(ch) && !isNumericPunct(s, i)) {
+      let run = "";
+      while (i < s.length && STREAM_PUNCT_RE.test(s[i])) run += s[i++];
+      const sentenceEnd = /[.!?]/.test(run);
+      tokens.push({
+        text: run,
+        pauseExtraMs: sentenceEnd ? STREAM_PAUSE_AFTER_PERIOD_MS : STREAM_PAUSE_AFTER_COMMA_MS,
+      });
+    } else {
+      let run = "";
+      while (i < s.length && !/\s/.test(s[i]) && (!STREAM_PUNCT_RE.test(s[i]) || isNumericPunct(s, i))) run += s[i++];
+      // Safety net: always consume at least one character so an unexpected
+      // character can never stall the loop.
+      if (!run) run = s[i++];
+      tokens.push({ text: run, pauseExtraMs: 0 });
+    }
+  }
+  return tokens.filter((t) => t.text.length > 0);
+}
+
+// Writes the reply token by token as text/plain with punctuation-aware
+// pauses, then the separator and a JSON trailer with cards, suggestions, FAQs
+// and related links.
+async function sendStreamReply(res, reply, meta) {
+  res.status(200);
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  let closed = false;
+  res.on("close", () => { closed = true; });
+
+  for (const token of splitStreamTokens(reply)) {
+    if (closed || res.writableEnded) break;
+    res.write(token.text);
+    await new Promise((resolve) => setTimeout(resolve, STREAM_BASE_MS + token.pauseExtraMs));
+  }
+
+  if (!closed && !res.writableEnded) {
+    res.write(STREAM_META_SEPARATOR + JSON.stringify(meta || {}));
+    res.end();
+  }
+}
+
 const MAX_HISTORY_MESSAGES = 8;
 const SESSION_TTL_MS = 1000 * 60 * 60 * 2;
 
@@ -209,6 +295,8 @@ router.post("/", async (req, res) => {
       const collegeInfoQuery = /(fee|tuition|cost|course|specializ|placement|package|scholarship|hostel|facilit|admission|eligib|cutoff|about|details|all data|everything|full profile|complete profile|excel|spreadsheet|workbook)/i.test(message);
 
       let rawReply;
+      // True only when the visible reply text was written by the LLM.
+      let fromLlm = false;
       let visibleReply = "";
       let cards = [];
       let suggestions = [];
@@ -303,10 +391,10 @@ router.post("/", async (req, res) => {
               const feePrompt = buildSystemPrompt(
                 `College: ${c.name}. Location: ${c.location || "India"}. Fee details from the VidyaVision profile: ${feeText}`
               );
-              rawReply = await chatComplete([{ role: "system", content: feePrompt }, ...session.history]);
+              rawReply = fromLlm = await chatComplete([{ role: "system", content: feePrompt }, ...session.history]);
               answeredWithTable = hasFeeTable(rawReply);
               if (!answeredWithTable) {
-                rawReply = await chatComplete([
+                rawReply = fromLlm = await chatComplete([
                   { role: "system", content: feePrompt },
                   ...session.history,
                   {
@@ -333,6 +421,7 @@ router.post("/", async (req, res) => {
             }
           }
           if (!answeredWithTable) {
+            fromLlm = false;
             rawReply =
               `VidyaVision does not publish a verified fee for ${c.name}.\n\n[[COLLEGE_CARD]]{"id":"${c.id}"}[[/COLLEGE_CARD]]\n[[SUGGESTIONS]]["Talk to Counselor","Check Cutoffs","Compare with another college"][[/SUGGESTIONS]]`;
             answeredWithTable = true;
@@ -388,7 +477,7 @@ router.post("/", async (req, res) => {
         } else {
           const messages = [{ role: "system", content: systemPrompt }, ...session.history];
           try {
-            rawReply = await chatComplete(messages);
+            rawReply = fromLlm = await chatComplete(messages);
             // Shiksha always shows follow-up suggestions; if the model skipped
             // them, fall back to two always-answerable chips.
             if (!/\[\[SUGGESTIONS\]\]/.test(rawReply)) {
@@ -414,6 +503,7 @@ router.post("/", async (req, res) => {
 
       return {
         visibleReply,
+        shouldStream: isLlmReplyTurn(fromLlm, visibleReply),
         cards,
         suggestions,
         faqs: pickFaqs(message),
@@ -423,6 +513,29 @@ router.post("/", async (req, res) => {
         }),
       };
     });
+
+    const meta = {
+      cards: result.cards,
+      suggestions: result.suggestions,
+      faqs: result.faqs,
+      relatedLinks: result.relatedLinks,
+    };
+
+    // LLM-written text streams as text/plain with punctuation-aware pauses;
+    // its cards, suggestions, FAQs and related links follow in the same
+    // response as a JSON trailer. Deterministic replies stay one JSON body.
+    if (result.shouldStream) {
+      try {
+        await sendStreamReply(res, result.visibleReply, meta);
+        return;
+      } catch (streamErr) {
+        console.error("[chat] stream failed:", streamErr.message);
+        if (res.headersSent) {
+          if (!res.writableEnded) res.end();
+          return;
+        }
+      }
+    }
 
     res.json({
       reply: result.visibleReply,
@@ -440,3 +553,6 @@ router.post("/", async (req, res) => {
 });
 
 module.exports = router;
+module.exports.splitStreamTokens = splitStreamTokens;
+module.exports.isLlmReplyTurn = isLlmReplyTurn;
+module.exports.STREAM_META_SEPARATOR = STREAM_META_SEPARATOR;
