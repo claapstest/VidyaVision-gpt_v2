@@ -401,6 +401,7 @@
 
       /* Cards & Widgets inside conversation */
       ".vv-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:8px 0;box-shadow:0 4px 12px rgba(0,0,0,0.03)}" +
+      ".vv-college-card{border:1px solid #eef1f5;border-radius:10px;box-shadow:none;padding:12px}" +
       ".vv-college-card{border-top:4px solid #ff6803}" +
       ".vv-card-title{font-weight:700;font-size:16.5px;color:#1e293b;margin:0 0 3px}" +
       ".vv-card-sub{font-size:13.5px;color:#64748b}" +
@@ -439,6 +440,15 @@
       "#vv-chat-send:hover{background:#e55e00}" +
       "#vv-chat-send:disabled{opacity:.4;cursor:not-allowed}" +
       ".vv-disclaimer{font-size:11.5px;color:#94a3b8;text-align:center;margin-top:8px}" +
+      "#vv-counselling-btn{width:100%;border:none;border-radius:9px;background:#ff6803;color:#fff;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer;margin-bottom:9px;transition:background .2s}" +
+      "#vv-counselling-btn:hover{background:#e85a00}" +
+      ".vv-block-title{font-size:12px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px}" +
+      ".vv-related{display:block}" +
+      ".vv-related-link{display:block;font-size:13.5px;color:#2563eb;text-decoration:underline;margin:4px 0}" +
+      ".vv-faq-block{display:block}" +
+      ".vv-faq-item{display:block;width:100%;text-align:left;background:none;border:none;padding:4px 0;font-size:13.5px;color:#334155;cursor:pointer}" +
+      ".vv-faq-item:hover{color:#ff6803}" +
+      ".vv-interested{font-size:12.5px;color:#64748b;margin:12px 0 4px}" +
       /* Suggestion / follow-up pills */ +
       ".vv-interested-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}" +
       ".vv-tab-item{background:#fff;border:1px solid #e2e8f0;color:#223369;padding:8px 16px;border-radius:22px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}" +
@@ -498,6 +508,7 @@
       '<div id="vv-chat-messages"></div>' +
 
       '<div id="vv-chat-footer">' +
+      '<button id="vv-counselling-btn" type="button">Get Free Counselling</button>' +
       '<div id="vv-chat-inputbar">' +
       '<textarea id="vv-chat-input" rows="1" placeholder="Ask your query about a college here..."></textarea>' +
       '<button id="vv-chat-send" aria-label="Send">' + sendIcon + '</button>' +
@@ -536,6 +547,10 @@
     var backBtn = root.querySelector("#vv-chat-back");
     var messagesEl = root.querySelector("#vv-chat-messages");
     var topicPillsEl = root.querySelector("#vv-topic-pills");
+    var counsellingBtn = root.querySelector("#vv-counselling-btn");
+    counsellingBtn.addEventListener("click", function () {
+      sendMessage("I want free counselling");
+    });
     var input = root.querySelector("#vv-chat-input");
     var sendBtn = root.querySelector("#vv-chat-send");
     var sessionId = getSessionId();
@@ -600,11 +615,19 @@
         (cardData.placements ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Placements:</strong> ' + escapeHtml(decodeEntities(cardData.placements.slice(0, 500))) + (cardData.placements.length > 500 ? "â€¦" : "") + '</div>' : '') +
         '<div class="vv-card-actions">' +
         '<a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details â†—</a>' +
-        '<button class="vv-btn-sm vv-btn-secondary vv-predict-trigger">Check Cutoff</button>' +
+        '<button class="vv-btn-sm vv-btn-secondary vv-predict-trigger">Check Cutoffs</button>' +
+        '<button class="vv-btn-sm vv-btn-secondary vv-compare-trigger">Compare</button>' +
+        '<button class="vv-btn-sm vv-btn-secondary vv-counsel-trigger">Free Counselling</button>' +
         '</div>';
 
       card.querySelector(".vv-predict-trigger").addEventListener("click", function () {
         sendMessage("What are the cutoff rank and admission details for " + cardData.name + "?");
+      });
+      card.querySelector(".vv-compare-trigger").addEventListener("click", function () {
+        sendMessage("Compare " + cardData.name + " with another college");
+      });
+      card.querySelector(".vv-counsel-trigger").addEventListener("click", function () {
+        sendMessage("I want free counselling for admission to " + cardData.name);
       });
 
       messagesEl.appendChild(card);
@@ -863,7 +886,42 @@
             });
           }
 
+          if (Array.isArray(data.relatedLinks) && data.relatedLinks.length) {
+            var rel = document.createElement("div");
+            rel.className = "vv-related";
+            rel.innerHTML = '<div class="vv-block-title">Related Links</div>';
+            data.relatedLinks.forEach(function (l) {
+              var a = document.createElement("a");
+              a.className = "vv-related-link";
+              a.href = safeHttpUrl(l.url, "https://www.vidyavision.com");
+              a.target = "_blank";
+              a.rel = "noopener";
+              a.textContent = l.label;
+              rel.appendChild(a);
+            });
+            messagesEl.appendChild(rel);
+          }
+
+          if (Array.isArray(data.faqs) && data.faqs.length) {
+            var faq = document.createElement("div");
+            faq.className = "vv-faq-block";
+            faq.innerHTML = '<div class="vv-block-title">FAQs</div>';
+            data.faqs.forEach(function (f) {
+              var btn = document.createElement("button");
+              btn.className = "vv-faq-item";
+              btn.type = "button";
+              btn.textContent = "\u27A4 " + f.q;
+              btn.addEventListener("click", function () { sendMessage(f.q); });
+              faq.appendChild(btn);
+            });
+            messagesEl.appendChild(faq);
+          }
+
           if (Array.isArray(data.suggestions) && data.suggestions.length) {
+            var interested = document.createElement("div");
+            interested.className = "vv-interested";
+            interested.textContent = "You might be interested in:";
+            messagesEl.appendChild(interested);
             renderSuggestions(data.suggestions);
           }
         }
