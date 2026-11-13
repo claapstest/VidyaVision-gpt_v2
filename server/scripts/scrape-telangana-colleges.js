@@ -324,6 +324,49 @@ function mergeRecord(existing, incoming) {
   return merged;
 }
 
+// Sequential GET/POST with at least `delayMs` between requests, a timeout, and
+// up to 3 attempts on network errors, 429 and 5xx. Shared by the importers.
+function createPoliteGet({ delayMs = DELAY_MS, timeoutMs = REQUEST_TIMEOUT_MS, userAgent = USER_AGENT } = {}) {
+  let lastRequest = 0;
+  return async (url, options = {}) => {
+    let attempt = 0;
+    while (true) {
+      const wait = delayMs - (Date.now() - lastRequest);
+      if (lastRequest && wait > 0) await sleep(wait);
+      let response;
+      try {
+        response = await fetch(url, {
+          ...options,
+          headers: { "User-Agent": userAgent, ...(options.headers || {}) },
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } catch (error) {
+        lastRequest = Date.now();
+        if (attempt >= 2) {
+          throw new Error(`Network request failed after 3 attempts for ${url}: ${error.message}`);
+        }
+        const retryDelay = delayMs * (2 ** attempt);
+        console.warn(`Request failed; retrying in ${retryDelay}ms: ${url} (${error.message})`);
+        attempt += 1;
+        await sleep(retryDelay);
+        continue;
+      }
+      lastRequest = Date.now();
+      if (!response.ok) {
+        if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+          const retryDelay = delayMs * (2 ** attempt);
+          console.warn(`HTTP ${response.status}; retrying in ${retryDelay}ms: ${url}`);
+          attempt += 1;
+          await sleep(retryDelay);
+          continue;
+        }
+        throw new Error(`${response.status} ${response.statusText} for ${url}`);
+      }
+      return response.text();
+    }
+  };
+}
+
 async function main() {
   const resume = process.argv.includes("--resume");
   const previousRecords = resume && fs.existsSync(OUTPUT)
@@ -335,44 +378,7 @@ async function main() {
   const previousByUrl = new Map(previousRecords
     .filter((record) => record.vidyavisionProfileUrl)
     .map((record) => [record.vidyavisionProfileUrl, record]));
-  let lastRequest = 0;
-  const get = async (url, options = {}) => {
-    let attempt = 0;
-    while (true) {
-      const wait = DELAY_MS - (Date.now() - lastRequest);
-      if (lastRequest && wait > 0) await sleep(wait);
-      let response;
-      try {
-        response = await fetch(url, {
-          ...options,
-          headers: { "User-Agent": USER_AGENT, ...(options.headers || {}) },
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        });
-      } catch (error) {
-        lastRequest = Date.now();
-        if (attempt >= 2) {
-          throw new Error(`Network request failed after 3 attempts for ${url}: ${error.message}`);
-        }
-        const retryDelay = DELAY_MS * (2 ** attempt);
-        console.warn(`Request failed; retrying in ${retryDelay}ms: ${url} (${error.message})`);
-        attempt += 1;
-        await sleep(retryDelay);
-        continue;
-      }
-      lastRequest = Date.now();
-      if (!response.ok) {
-        if ((response.status === 429 || response.status >= 500) && attempt < 2) {
-          const retryDelay = DELAY_MS * (2 ** attempt);
-          console.warn(`HTTP ${response.status}; retrying in ${retryDelay}ms: ${url}`);
-          attempt += 1;
-          await sleep(retryDelay);
-          continue;
-        }
-        throw new Error(`${response.status} ${response.statusText} for ${url}`);
-      }
-      return response.text();
-    }
-  };
+  const get = createPoliteGet();
 
   const robots = await get(`${ORIGIN}/robots.txt`);
   const blockedPaths = robotsDisallows(robots);
@@ -480,4 +486,7 @@ module.exports = {
   robotsDisallows,
   isAllowed,
   mergeRecord,
+  createPoliteGet,
+  ORIGIN,
+  DELAY_MS,
 };

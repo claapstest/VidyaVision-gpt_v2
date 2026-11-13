@@ -36,3 +36,29 @@ test("buildFeeRows returns nothing for an unscraped entry", () => {
 test("formatINR uses Indian digit grouping", () => {
   assert.strictEqual(formatINR(180800), "Rs. 1,80,800");
 });
+
+test("college card carries short bullet previews and See-more links to the profile sections", () => {
+  const { getCollegeCard } = require("./knowledgeBase");
+  const card = getCollegeCard("kl-university");
+  for (const points of [card.scholarshipsPoints, card.placementsPoints]) {
+    assert.ok(Array.isArray(points) && points.length <= 3);
+    assert.ok(points.every((p) => p.length <= 131), "each point is short");
+  }
+  assert.ok(card.scholarshipsPoints.length > 0);
+  assert.ok(!card.scholarshipsPoints.some((p) => /source of information|following tables/i.test(p)), "filler skipped");
+  assert.match(card.links.profile, /^https:\/\/www\.vidyavision\.com\/college\//);
+  assert.strictEqual(card.links.scholarships, `${card.links.profile}#sectionScholarships`);
+  assert.strictEqual(card.links.placements, `${card.links.profile}#sectionPlacements`);
+  assert.strictEqual(card.links.reviews, `${card.links.profile}#sectioninfoReviewsRatings`);
+});
+
+test("summary points split packed sentences and keep figures", () => {
+  const { summaryPoints } = require("./collegeHighlights");
+  const points = summaryPoints(
+    "X University Placements 2027 X University runs a placement cell. Top recruiters include Hitachi and Toyota, with high-end packages reaching up to INR 35.36 LPA for core roles, while average packages settle around INR 4,00,000 per annum. Read More"
+  );
+  assert.ok(points.some((p) => /Hitachi/.test(p)));
+  assert.ok(points.some((p) => /35\.36 LPA/.test(p)));
+  assert.ok(points.some((p) => /4,00,000/.test(p)));
+  assert.ok(points.every((p) => !/Placements 2027/.test(p)), "section title removed");
+});

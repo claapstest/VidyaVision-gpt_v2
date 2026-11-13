@@ -93,19 +93,22 @@
       description: "Get answer to your query related to dates, eligibility, results etc",
       pills: [
         { label: "All", queries: [
-          "When is AP EAPCET 2026 counselling starting?",
-          "What is the exam pattern for AP EAPCET 2026?",
-          "What is the JEE Main 2026 session 2 exam date?",
-          "What is the eligibility for NEET UG 2026?",
-          "What is the eligibility for AP EAPCET 2026?"
+          "What are the AP EAPCET important dates?",
+          "What is the AP EAPCET counselling process?",
+          "What is the exam pattern for JEE Main?",
+          "What is the eligibility for NEET UG?",
+          "What is the TG EAPCET syllabus?"
         ] },
         { label: "Results", queries: [
-          "When will the AP EAPCET 2026 result be released?",
-          "What is the NEET UG 2026 result date?"
+          "AP EAPCET result",
+          "TG EAPCET result",
+          "NEET UG result"
         ] },
         { label: "Important Dates", queries: [
-          "What are the JEE Main 2026 application dates?",
-          "When is the TS EAMCET 2026 exam?"
+          "What are the JEE Main exam dates?",
+          "When is the TS EAMCET exam?",
+          "What are the NEET UG important dates?",
+          "What are the AP EAPCET important dates?"
         ] }
       ]
     },
@@ -429,6 +432,26 @@
       ".vv-badge-fee{background:#dcfce7;color:#166534}" +
       ".vv-badge-exam{background:#e0e7ff;color:#3730a3}" +
       ".vv-card-actions{display:flex;gap:6px;margin-top:10px}" +
+      /* College card: rating, category grid, bullet previews */
+      ".vv-rating{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 6px;font-size:14px;color:#1e293b}" +
+      ".vv-rating strong{font-size:16px}" +
+      ".vv-rating-none{color:#64748b;font-size:13.5px}" +
+      ".vv-rating-max,.vv-rating-count{color:#64748b;font-size:13px}" +
+      ".vv-rating-stars{position:relative;display:inline-block;font-size:15px;line-height:1;letter-spacing:1px;color:#e2e8f0}" +
+      ".vv-rating-stars>span{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#f59e0b}" +
+      ".vv-rating-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:4px 0 10px;padding:10px;background:#f8fafc;border:1px solid #eef1f5;border-radius:8px}" +
+      ".vv-rating-cell{display:grid;grid-template-columns:minmax(0,1fr) 46px 26px;align-items:center;gap:6px;font-size:12.5px;color:#334155}" +
+      ".vv-rating-cell>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".vv-rating-cell b{text-align:right;font-weight:700;color:#1e293b}" +
+      ".vv-rating-bar{height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden}" +
+      ".vv-rating-bar>span{display:block;height:100%;background:#ff6803;border-radius:3px}" +
+      ".vv-points{margin:10px 0 4px;font-size:14px;color:#334155;line-height:1.5}" +
+      ".vv-points-title{font-weight:700;color:#1e293b;margin-bottom:2px}" +
+      ".vv-points ul{margin:2px 0 4px;padding-left:18px}" +
+      ".vv-points li{margin:3px 0}" +
+      "#vv-chat-root .vv-see-more{color:#2563eb;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}" +
+      "#vv-chat-root .vv-see-more:hover{text-decoration:underline}" +
+      ".vv-rating .vv-see-more{margin-left:auto}" +
       ".vv-btn-sm{flex:1;background:#223369;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;display:inline-block;transition:background .2s}" +
       ".vv-btn-sm:hover{background:#1a2752}" +
       ".vv-btn-secondary{background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1}" +
@@ -472,7 +495,7 @@
       ".vv-tab-item{background:#fff;border:1px solid #e2e8f0;color:#223369;padding:8px 16px;border-radius:22px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}" +
       ".vv-tab-item:hover{background:#ff6803;color:#fff;border-color:#ff6803;transform:translateY(-1px);box-shadow:0 4px 10px rgba(255,104,3,0.25)}" +
 
-      "@media (max-width:480px){#vv-chat-root{right:12px;bottom:12px}#vv-chat-panel{right:10px;left:10px;width:auto;bottom:72px;height:min(620px,calc(100dvh - 84px));max-height:calc(100vh - 84px);border-radius:18px}#vv-chat-bubble{width:48px;height:48px}#vv-chat-header{padding:13px 14px;gap:7px}.vv-topic-bar{padding:10px 12px}.vv-topic-pills{gap:6px}.vv-topic-pill{padding:6px 9px;font-size:12px}#vv-chat-messages{padding:12px}.vv-welcome{padding:16px}.vv-welcome-compact{padding:16px}.vv-prompts-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.vv-prompt-item{grid-template-columns:24px minmax(0,1fr) 18px;gap:6px;padding:8px;min-height:72px;font-size:12px}.vv-prompt-icon{width:24px;height:24px}.vv-prompt-arrow{width:18px;height:18px}#vv-chat-footer{padding:10px 12px 12px}#vv-chat-root .vv-form-card{padding:14px}#vv-chat-root .vv-form-fields{grid-template-columns:minmax(0,1fr);gap:10px}#vv-chat-root .vv-form-title{font-size:15px}}";
+      "@media (max-width:480px){.vv-rating-grid{grid-template-columns:minmax(0,1fr)}#vv-chat-root{right:12px;bottom:12px}#vv-chat-panel{right:10px;left:10px;width:auto;bottom:72px;height:min(620px,calc(100dvh - 84px));max-height:calc(100vh - 84px);border-radius:18px}#vv-chat-bubble{width:48px;height:48px}#vv-chat-header{padding:13px 14px;gap:7px}.vv-topic-bar{padding:10px 12px}.vv-topic-pills{gap:6px}.vv-topic-pill{padding:6px 9px;font-size:12px}#vv-chat-messages{padding:12px}.vv-welcome{padding:16px}.vv-welcome-compact{padding:16px}.vv-prompts-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.vv-prompt-item{grid-template-columns:24px minmax(0,1fr) 18px;gap:6px;padding:8px;min-height:72px;font-size:12px}.vv-prompt-icon{width:24px;height:24px}.vv-prompt-arrow{width:18px;height:18px}#vv-chat-footer{padding:10px 12px 12px}#vv-chat-root .vv-form-card{padding:14px}#vv-chat-root .vv-form-fields{grid-template-columns:minmax(0,1fr);gap:10px}#vv-chat-root .vv-form-title{font-size:15px}}";
     document.head.appendChild(style);
   }
 
@@ -613,7 +636,67 @@
       input.style.height = Math.min(input.scrollHeight, 80) + "px";
     }
 
+    var RATING_CATEGORIES = [
+      ["infrastructure", "Infrastructure"],
+      ["placements", "Placements"],
+      ["faculty", "Faculty"],
+      ["campus", "Campus life"],
+      ["exposure", "Industry exposure"],
+      ["affordability", "Affordability"]
+    ];
+
+    function seeMoreLink(url, label) {
+      var safe = safeHttpUrl(url, "");
+      return safe
+        ? '<a class="vv-see-more" href="' + escapeHtml(safe) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label || "See more") + ' ↗</a>'
+        : "";
+    }
+
+    // "★ 4.3 / 5 · 7 reviews" plus a 2-column grid of the category ratings.
+    function renderRatingBlock(rating, reviewsUrl) {
+      if (!rating || rating.value == null) return "";
+      // vidyavision.com seeds new colleges with one 4/5 review: not a real rating yet.
+      if (rating.placeholder) {
+        return '<div class="vv-rating vv-rating-none"><span>No student ratings yet</span>' + seeMoreLink(reviewsUrl, "Write a review") + '</div>';
+      }
+      var value = Number(rating.value);
+      var count = rating.count != null ? Number(rating.count) : null;
+      var recommends = rating.recommends != null ? Number(rating.recommends) : null;
+      var html = '<div class="vv-rating">' +
+        '<span class="vv-rating-stars" aria-hidden="true">★★★★★<span style="width:' + Math.max(0, Math.min(100, value / 5 * 100)) + '%">★★★★★</span></span>' +
+        '<strong>' + value.toFixed(1) + '</strong><span class="vv-rating-max">/ 5</span>' +
+        (count != null ? '<span class="vv-rating-count">· ' + count + ' review' + (count === 1 ? '' : 's') + '</span>' : '') +
+        (recommends != null && count ? '<span class="vv-rating-count">· ' + Math.round(recommends / count * 100) + '% recommend</span>' : '') +
+        seeMoreLink(reviewsUrl, "See reviews") +
+        '</div>';
+      var cats = rating.categories || {};
+      var cells = "";
+      RATING_CATEGORIES.forEach(function (c) {
+        var v = cats[c[0]];
+        if (v == null) return;
+        cells += '<div class="vv-rating-cell"><span>' + escapeHtml(c[1]) + '</span>' +
+          '<span class="vv-rating-bar"><span style="width:' + Math.max(0, Math.min(100, Number(v) / 5 * 100)) + '%"></span></span>' +
+          '<b>' + Number(v).toFixed(1) + '</b></div>';
+      });
+      return html + (cells ? '<div class="vv-rating-grid">' + cells + '</div>' : '');
+    }
+
+    // Up to 3 bullet points, then "See more ↗" to that section on vidyavision.com.
+    function renderPointsBlock(title, points, fallbackText, url) {
+      var list = Array.isArray(points) ? points.filter(Boolean).slice(0, 3) : [];
+      if (!list.length && fallbackText) {
+        // Older server: no points sent, show a short excerpt instead of the whole text.
+        var excerpt = decodeEntities(String(fallbackText)).slice(0, 200);
+        list = [excerpt + (String(fallbackText).length > 200 ? "…" : "")];
+      }
+      if (!list.length) return "";
+      return '<div class="vv-points"><div class="vv-points-title">' + escapeHtml(title) + '</div><ul>' +
+        list.map(function (p) { return '<li>' + escapeHtml(decodeEntities(p)) + '</li>'; }).join("") +
+        '</ul>' + seeMoreLink(url, "See more") + '</div>';
+    }
+
     function renderCollegeCard(cardData) {
+      var links = cardData.links || {};
       var card = document.createElement("div");
       card.className = "vv-card vv-college-card";
       card.innerHTML =
@@ -622,6 +705,7 @@
         '<span class="vv-card-sub">' + escapeHtml(cardData.location || "India") + '</span></div>' +
         '</div>' +
         '<div class="vv-badges">' +
+        (cardData.naacGrade ? '<span class="vv-badge vv-badge-nirf">NAAC ' + escapeHtml(cardData.naacGrade) + '</span>' : '') +
         (cardData.type ? '<span class="vv-badge">' + escapeHtml(cardData.type) + '</span>' : '') +
         (cardData.established ? '<span class="vv-badge">Est. ' + escapeHtml(String(cardData.established)) + '</span>' : '') +
         (cardData.coEdStatus ? '<span class="vv-badge">' + escapeHtml(cardData.coEdStatus) + '</span>' : '') +
@@ -629,8 +713,9 @@
         (cardData.recognition && cardData.recognition.length ? '<span class="vv-badge">' + escapeHtml(cardData.recognition.join(", ")) + '</span>' : '') +
         (cardData.courses && cardData.courses.length ? '<span class="vv-badge vv-badge-exam">' + escapeHtml(cardData.courses.join(", ")) + '</span>' : '') +
         '</div>' +
-        (cardData.scholarships ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Scholarships:</strong> ' + escapeHtml(decodeEntities(cardData.scholarships.slice(0, 500))) + (cardData.scholarships.length > 500 ? "…" : "") + '</div>' : '') +
-        (cardData.placements ? '<div style="margin:9px 0;font-size:14.5px;color:#334155;line-height:1.5"><strong>Placements:</strong> ' + escapeHtml(decodeEntities(cardData.placements.slice(0, 500))) + (cardData.placements.length > 500 ? "…" : "") + '</div>' : '') +
+        renderRatingBlock(cardData.rating, links.reviews) +
+        renderPointsBlock("Scholarships", cardData.scholarshipsPoints, cardData.scholarships, links.scholarships) +
+        renderPointsBlock("Placements", cardData.placementsPoints, cardData.placements, links.placements) +
         '<div class="vv-card-actions">' +
         '<a class="vv-btn-sm" href="' + escapeHtml(safeHttpUrl(cardData.applyUrl, "https://www.vidyavision.com")) + '" target="_blank" rel="noopener">View Details ↗</a>' +
         '<button class="vv-btn-sm vv-btn-secondary vv-predict-trigger">Check Cutoffs</button>' +
@@ -838,7 +923,8 @@
           b.className = "vv-subpill" + (i === pillIndex ? " active" : "");
           b.setAttribute("aria-pressed", i === pillIndex ? "true" : "false");
           b.textContent = p.label;
-          b.addEventListener("click", function() {
+          b.addEventListener("click", function(e) {
+            e.stopPropagation();
             pillIndex = i;
             renderSubpills();
             renderChips();
@@ -911,6 +997,8 @@
                 botEl = appendMessage(visible, "bot");
               } else {
                 botEl.innerHTML = renderMessageHtml(visible);
+                // A table can appear mid-stream: switch to the wide layout then.
+                if (botEl.querySelector(".vv-table-wrap")) botEl.classList.add("vv-msg-wide");
               }
             }
           }

@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "import:site": "node scripts/import-vidyavision.js",
-    "import:telangana": "node scripts/scrape-telangana-colleges.js"
+    "import:telangana": "node scripts/scrape-telangana-colleges.js",
+    "import:profiles": "node scripts/scrape-college-profiles.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

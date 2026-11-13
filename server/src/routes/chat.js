@@ -10,7 +10,31 @@ const { buildCollegeDataTable, buildProfileTable, isFullProfileQuestion, formatF
 const { feePeriodNote } = require("../feeReply");
 const { decideQuestionScope } = require("../scopeGuard");
 const { pickFaqs, buildRelatedLinks, detectExam } = require("../enrichment");
-const { buildHighlightsAnswer, buildHighlightsSummaryTable } = require("../collegeHighlights");
+const { buildHighlightsAnswer, buildHighlightsSummaryTable, requestedSections } = require("../collegeHighlights");
+const { getLiveRating } = require("../liveRatings");
+const { findExam, buildExamAnswer, getExams } = require("../examKnowledge");
+const { getCollegeContent } = require("../collegeContent");
+const { questionSection, buildProfileAnswer, buildSectionAnswer, exportRating, withExportContent, markdownToText } = require("../collegeProfile");
+const { summaryPoints } = require("../collegeHighlights");
+
+// Live vidyavision.com rating, completed with what only the export has (the
+// recommend counts and the two extra campus categories).
+function mergeRatings(live, exported) {
+  if (!live) return exported || null;
+  if (!exported) return live;
+  return {
+    ...live,
+    recommends: exported.recommends,
+    notRecommends: exported.notRecommends,
+    categories: { ...exported.categories, ...(live.categories || {}) },
+  };
+}
+const { getExamDates, startExamDateRefresher } = require("../liveExamDates");
+
+// Keep every exam's live dates current in the background (not during tests).
+if (process.env.NODE_ENV !== "test" && !process.argv.some((a) => /\.test\.js$|--test/.test(a))) {
+  startExamDateRefresher(getExams());
+}
 
 const router = express.Router();
 
@@ -21,6 +45,15 @@ const STREAM_BASE_MS = 35;
 const STREAM_PAUSE_AFTER_PERIOD_MS = 260;
 const STREAM_PAUSE_AFTER_COMMA_MS = 120;
 const STREAM_PAUSE_AFTER_NEWLINE_MS = 180;
+const STREAM_PAUSE_AFTER_TABLE_ROW_MS = 90;
+const STREAM_PAUSE_AFTER_BOLD_MS = 120;
+// Table cells are short values, so they type faster than prose.
+const STREAM_TABLE_WORD_MS = 20;
+// Long replies (big tables, FAQ lists) type faster so they don't drag on:
+// pacing scales down past this many characters, to at most 5x faster (full
+// articles and profiles run to several thousand characters).
+const STREAM_PACE_FULL_SPEED_CHARS = 900;
+const STREAM_MIN_PACE = 1 / 5;
 
 // Marks the end of the streamed text in a text/plain reply. Anything after it
 // is a JSON trailer with the cards and suggestions that belong to the reply,
@@ -28,33 +61,47 @@ const STREAM_PAUSE_AFTER_NEWLINE_MS = 180;
 const STREAM_META_SEPARATOR = "\u001e";
 const STREAM_PUNCT_RE = /[.,:;!?)\]}]/;
 
-// Stream only replies whose text the LLM actually wrote; deterministic
-// card/compare/table replies stay as one JSON response.
+// True for a reply the LLM wrote that is long enough to be worth streaming.
 function isLlmReplyTurn(fromLlm, visibleReply) {
   return Boolean(fromLlm) && String(visibleReply || "").trim().length >= STREAM_MIN_CHAR_LENGTH;
 }
 
-// Splits text into word, whitespace, punctuation and newline tokens. Each
-// token carries the extra pause to apply after it is written.
+// Every reply with text streams word by word: LLM answers (once long enough)
+// and the knowledge-base answers too (fee tables, highlight tables, profiles).
+// A reply with no text (only a card or a form) is sent as one JSON body.
+function shouldStreamReply(fromLlm, visibleReply) {
+  const text = String(visibleReply || "").trim();
+  return fromLlm ? isLlmReplyTurn(fromLlm, text) : text.length > 0;
+}
+
 // "1,00,000" or "8.5" stays one word: punctuation between digits is not a pause.
 function isNumericPunct(s, i) {
   return /[.,]/.test(s[i]) && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "");
 }
 
-function splitStreamTokens(text) {
-  const tokens = [];
-  const s = String(text || "");
+function isTableSeparatorLine(line) {
+  return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line);
+}
+
+// Word / whitespace / punctuation tokens for one line of prose. A **bold**
+// span (section titles) is one token so its asterisks never show half-typed.
+function tokenizeProse(s, tokens) {
   let i = 0;
   while (i < s.length) {
     const ch = s[i];
-    if (ch === "\n") {
-      tokens.push({ text: "\n", pauseExtraMs: STREAM_PAUSE_AFTER_NEWLINE_MS });
-      i++;
-    } else if (/\s/.test(ch)) {
-      // Any whitespace except newline, including non-breaking and thin
-      // spaces (U+00A0, U+202F) that LLMs emit.
+    if (s.startsWith("**", i)) {
+      const close = s.indexOf("**", i + 2);
+      if (close > i + 2) {
+        tokens.push({ text: s.slice(i, close + 2), pauseExtraMs: STREAM_PAUSE_AFTER_BOLD_MS });
+        i = close + 2;
+        continue;
+      }
+    }
+    if (/\s/.test(ch)) {
+      // Any whitespace, including non-breaking and thin spaces (U+00A0,
+      // U+202F) that LLMs emit.
       let run = "";
-      while (i < s.length && s[i] !== "\n" && /\s/.test(s[i])) run += s[i++];
+      while (i < s.length && /\s/.test(s[i])) run += s[i++];
       tokens.push({ text: run, pauseExtraMs: 0 });
     } else if (STREAM_PUNCT_RE.test(ch) && !isNumericPunct(s, i)) {
       let run = "";
@@ -66,14 +113,47 @@ function splitStreamTokens(text) {
       });
     } else {
       let run = "";
-      while (i < s.length && !/\s/.test(s[i]) && (!STREAM_PUNCT_RE.test(s[i]) || isNumericPunct(s, i))) run += s[i++];
+      while (i < s.length && !/\s/.test(s[i]) && !s.startsWith("**", i) && (!STREAM_PUNCT_RE.test(s[i]) || isNumericPunct(s, i))) run += s[i++];
       // Safety net: always consume at least one character so an unexpected
       // character can never stall the loop.
       if (!run) run = s[i++];
       tokens.push({ text: run, pauseExtraMs: 0 });
     }
   }
+}
+
+// One markdown table row: cells fill in word by word with no punctuation
+// pauses ("M.sc", "Rs. 1,50,000.00" are values, not sentence ends).
+function tokenizeTableRow(line, tokens) {
+  for (const part of line.match(/\s+|[^\s]+/g) || []) tokens.push({ text: part, pauseExtraMs: 0, table: true });
+}
+
+// Splits a reply into tokens, each with the extra pause to apply after it is
+// written. Joining the tokens always gives back the exact input text.
+function splitStreamTokens(text) {
+  const tokens = [];
+  const lines = String(text || "").split("\n");
+  lines.forEach((line, index) => {
+    const isTableRow = line.trim().startsWith("|");
+    if (isTableRow && isTableSeparatorLine(line)) {
+      // The "| --- | --- |" line arrives whole so it never renders half-typed.
+      tokens.push({ text: line, pauseExtraMs: 0 });
+    } else if (isTableRow) {
+      tokenizeTableRow(line, tokens);
+    } else {
+      tokenizeProse(line, tokens);
+    }
+    if (index < lines.length - 1) {
+      tokens.push({ text: "\n", pauseExtraMs: isTableRow ? STREAM_PAUSE_AFTER_TABLE_ROW_MS : STREAM_PAUSE_AFTER_NEWLINE_MS });
+    }
+  });
   return tokens.filter((t) => t.text.length > 0);
+}
+
+// 1 for a normal reply, down to 1/3 for a very long one.
+function streamPace(reply) {
+  const length = String(reply || "").length;
+  return length <= STREAM_PACE_FULL_SPEED_CHARS ? 1 : Math.max(STREAM_MIN_PACE, STREAM_PACE_FULL_SPEED_CHARS / length);
 }
 
 // Writes the reply token by token as text/plain with punctuation-aware
@@ -89,10 +169,14 @@ async function sendStreamReply(res, reply, meta) {
   let closed = false;
   res.on("close", () => { closed = true; });
 
+  const pace = streamPace(reply);
   for (const token of splitStreamTokens(reply)) {
     if (closed || res.writableEnded) break;
     res.write(token.text);
-    await new Promise((resolve) => setTimeout(resolve, STREAM_BASE_MS + token.pauseExtraMs));
+    // Spaces and line breaks cost no beat of their own (only their pause).
+    const beat = /^\s+$/.test(token.text) ? 0 : token.table ? STREAM_TABLE_WORD_MS : STREAM_BASE_MS;
+    const delay = Math.round((beat + token.pauseExtraMs) * pace);
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
   }
 
   if (!closed && !res.writableEnded) {
@@ -223,6 +307,27 @@ async function parseStructuredReply(rawReplyText, sessionId) {
   }
   text = text.replace(/\[\[EXAM_ALERT_CARD\]\]([\s\S]*?)\[\[\/EXAM_ALERT_CARD\]\]/g, "");
 
+  // Live star ratings from each college's vidyavision.com page (cached 24 h;
+  // falls back to the crawled rating). Several cards fetch in parallel.
+  await Promise.all(
+    cards
+      .filter((card) => card.type === "college" && card.data)
+      .map(async (card) => {
+        const profile = getCollegeWorkbookProfile(card.data.id);
+        const exported = exportRating(profile);
+        card.data.rating = mergeRatings(await getLiveRating(card.data.applyUrl, exported || card.data.rating), exported);
+        card.data.naacGrade = (profile && profile.naacGrade) || "";
+        // Bullet previews from the full export sections when they say more.
+        if (profile && profile.contentKey) {
+          const content = await getCollegeContent(profile.contentKey);
+          for (const [key, field] of [["scholarships", "scholarshipsPoints"], ["placements", "placementsPoints"]]) {
+            const points = content[key] ? summaryPoints(markdownToText(content[key])) : [];
+            if (points.length > (card.data[field] || []).length) card.data[field] = points;
+          }
+        }
+      })
+  );
+
   // Thoroughly strip any leftover unclosed/truncated tags
   text = text.replace(/\[\[[A-Z_]+\]\][\s\S]*?\[\[\/[A-Z_]+\]\]/g, "").trim();
   text = text.replace(/\[\[[A-Z_]+\]\][\s\S]*/g, "").trim();
@@ -277,7 +382,7 @@ router.post("/", async (req, res) => {
         if (session.history.length > MAX_HISTORY_MESSAGES) {
           session.history = session.history.slice(-MAX_HISTORY_MESSAGES);
         }
-        return { visibleReply: smallTalkReply, cards: [], suggestions: [], faqs: [], relatedLinks: [] };
+        return { visibleReply: smallTalkReply, shouldStream: shouldStreamReply(false, smallTalkReply), cards: [], suggestions: [], faqs: [], relatedLinks: [] };
       }
 
       const kbContext = retrieveContext(buildRetrievalQuery(session.history));
@@ -294,6 +399,8 @@ router.post("/", async (req, res) => {
       // so it works even when the live LLM is unavailable.
       const matchedColleges = findColleges(message, 1);
       const collegeInfoQuery = /(fee|tuition|cost|course|specializ|placement|package|scholarship|hostel|facilit|admission|eligib|cutoff|about|details|all data|everything|full profile|complete profile|excel|spreadsheet|workbook)/i.test(message);
+
+      const examMatch = findExam(message);
 
       let rawReply;
       // True only when the visible reply text was written by the LLM.
@@ -341,6 +448,11 @@ router.post("/", async (req, res) => {
         rawReply = list.length
           ? `VidyaVision colleges${subject ? " " + subject : ""} to explore (explore list, not a ranking). [[TOP_COLLEGES]]${JSON.stringify({ colleges: list, location: locationLabel, course: branch ? branch.label : course ? course.label : "" })}[[/TOP_COLLEGES]] [[SUGGESTIONS]]["Talk to Counselor"][[/SUGGESTIONS]]`
           : `VidyaVision doesn't list any colleges${branch ? ` with ${branch.label}` : course ? ` with ${course.label} courses` : ""}${locationLabel ? ` in ${locationLabel}` : ""} yet, so I won't guess. Try another course or district, or ask for counselling. [[SUGGESTIONS]]["Talk to Counselor"][[/SUGGESTIONS]]`;
+      } else if (examMatch && !matchedColleges.length) {
+        // Entrance exams: live dates from vidyavision.com, the matching
+        // article (counselling, syllabus, cut-offs, …) or the overview.
+        const exam = await buildExamAnswer(examMatch, message, getExamDates);
+        rawReply = `${exam.text}\n\n[[SUGGESTIONS]]${JSON.stringify(exam.suggestions)}[[/SUGGESTIONS]]`;
       } else if (matchedColleges.length) {
         const c = matchedColleges[0];
         const workbookProfile = getCollegeWorkbookProfile(c.id);
@@ -428,17 +540,58 @@ router.post("/", async (req, res) => {
             answeredWithTable = true;
           }
         }
-        // NIRF / NAAC / recognitions / reviews / facilities / FAQ questions get
-        // their own tables from the college's profile (fee questions stay above).
+        // The college's long sections from the profile export (about,
+        // admissions, placements, …), read from disk only when asked about.
+        const content = workbookProfile && workbookProfile.contentKey ? await getCollegeContent(workbookProfile.contentKey) : {};
+        const college = withExportContent(workbookProfile, content);
+        const hasExport = !!(workbookProfile && workbookProfile.exportSource);
+        const highlightKeys = asksFees ? [] : requestedSections(message);
+        const section = asksFees ? "" : questionSection(message);
+        // "Tell me about X" also gets the one-table highlights overview.
+        const asksOverview = /\b(about|overview|details|everything|full profile|complete profile|highlights|profile of)\b/i.test(message);
+        const generalQuestion = !asksFees && !section && !highlightKeys.length;
+        // Reviews, overviews and general questions show the college's live
+        // vidyavision.com rating (the export's rating is the fallback).
+        const liveRating =
+          workbookProfile && !asksFees && (asksOverview || generalQuestion || highlightKeys.includes("reviews"))
+            ? mergeRatings(await getLiveRating(workbookProfile.vidyavisionProfileUrl, exportRating(workbookProfile) || workbookProfile.rating), exportRating(workbookProfile))
+            : null;
         let highlightSuggestions = null;
-        if (!answeredWithTable && !asksFees) {
-          const highlights = buildHighlightsAnswer(workbookProfile, message);
+        const answerWith = (answer) => {
+          fromLlm = false;
+          rawReply = answer.text;
+          highlightSuggestions = answer.suggestions;
+          answeredWithTable = true;
+        };
+
+        // 1. "Full facilities / rankings details of X": that section in full.
+        if (!answeredWithTable && (section === "facilitiesFull" || section === "rankingsFull")) {
+          const full = buildSectionAnswer(college, content, section);
+          if (full) answerWith(full);
+        }
+        // 2. NIRF / NAAC / recognitions / reviews / facilities / FAQ tables.
+        if (!answeredWithTable && highlightKeys.length) {
+          const highlights = buildHighlightsAnswer(college, message, { rating: liveRating });
           if (highlights) {
-            fromLlm = false;
-            rawReply = highlights.text;
-            highlightSuggestions = highlights.suggestions;
-            answeredWithTable = true;
+            const more = [];
+            if (highlightKeys.includes("facilities") && content.facilities) more.push(`Full facilities details of ${c.name}`);
+            if (highlightKeys.includes("rankings") && content.rankings) more.push(`Full rankings details of ${c.name}`);
+            answerWith({ text: highlights.text, suggestions: [...more, ...highlights.suggestions].slice(0, 4) });
           }
+        }
+        // 3. Placements / admissions / scholarships / faculty / eligibility /
+        //    courses / overview of X: that section in full.
+        if (!answeredWithTable && section && hasExport) {
+          const full = buildSectionAnswer(college, content, section);
+          if (full) {
+            // Courses: add the workbook's per-programme table when it has one.
+            const programs = section === "courses" && profilePrograms.length ? buildProfileTable(profilePrograms, message) : "";
+            answerWith(programs ? { ...full, text: `${full.text}\n\n${programs}` } : full);
+          }
+        }
+        // 4. Anything else about the college: its complete profile.
+        if (!answeredWithTable && hasExport && (generalQuestion || asksOverview)) {
+          answerWith(buildProfileAnswer(college, content, liveRating));
         }
 
         if (!answeredWithTable) rawReply = "";
@@ -446,9 +599,7 @@ router.post("/", async (req, res) => {
         if (!answeredWithTable) {
           const programTable = profilePrograms.length ? buildProfileTable(profilePrograms, message) : "";
           const collegeDataTable = buildCollegeDataTable(workbookProfile, message);
-          // "Tell me about X" also gets the one-table highlights overview.
-          const asksOverview = /\b(about|overview|details|everything|full profile|complete profile|highlights|profile of)\b/i.test(message);
-          const summaryTable = asksOverview ? buildHighlightsSummaryTable(workbookProfile) : "";
+          const summaryTable = asksOverview ? buildHighlightsSummaryTable(workbookProfile, { rating: liveRating }) : "";
           const tables = [
             summaryTable && `**Key highlights — ${c.name}**\n\n${summaryTable}`,
             collegeDataTable,
@@ -524,7 +675,7 @@ router.post("/", async (req, res) => {
 
       return {
         visibleReply,
-        shouldStream: isLlmReplyTurn(fromLlm, visibleReply),
+        shouldStream: shouldStreamReply(fromLlm, visibleReply),
         cards,
         suggestions,
         faqs: pickFaqs(message),
@@ -576,4 +727,6 @@ router.post("/", async (req, res) => {
 module.exports = router;
 module.exports.splitStreamTokens = splitStreamTokens;
 module.exports.isLlmReplyTurn = isLlmReplyTurn;
+module.exports.shouldStreamReply = shouldStreamReply;
+module.exports.streamPace = streamPace;
 module.exports.STREAM_META_SEPARATOR = STREAM_META_SEPARATOR;

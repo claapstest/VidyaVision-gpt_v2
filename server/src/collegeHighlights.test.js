@@ -51,10 +51,15 @@ test("a NAAC grade held by a parent group is not credited to the college sentenc
 });
 
 test("colleges without profile sections still get every table, marked not listed", () => {
-  const college = byName("Aditya University");
+  // A record with only the recognition list, like most colleges before the crawl.
+  const college = {
+    name: "Sample Engineering College",
+    vidyavisionProfileUrl: "https://www.vidyavision.com/college/sample-engineering-college",
+    recognition: ["Approved By AICTE", "Accredited By NAAC", "Accredited By NBA", "Recognized By UGC"],
+  };
   const answer = H.buildHighlightsAnswer(college, "NIRF ranking, NAAC, recognitions, reviews, facilities and FAQs");
   for (const title of ["NIRF & other rankings", "NAAC accreditation", "Recognitions & approvals", "Reviews & ratings", "Facilities", "FAQs"]) {
-    assert.ok(answer.text.includes(`**${title} — Aditya University**`), title);
+    assert.ok(answer.text.includes(`**${title} — Sample Engineering College**`), title);
   }
   assert.match(answer.text, /\| NAAC accreditation \| Accredited \(grade not listed\) \|/);
   assert.match(answer.text, /\| AICTE \| All India Council for Technical Education \| Approved \|/);
@@ -62,6 +67,18 @@ test("colleges without profile sections still get every table, marked not listed
   const summary = H.buildHighlightsSummaryTable(college);
   assert.match(summary, /\| Highlight \| Details \|/);
   assert.match(summary, /\| Recognitions \| AICTE, NAAC, NBA, UGC \|/);
+});
+
+test("the live vidyavision.com rating fills the Reviews table and the summary", () => {
+  const college = { name: "Sample Engineering College", recognition: ["Approved By AICTE"] };
+  const rating = { value: 4.3, count: 7, categories: { overall: 4.3, infrastructure: 4.5, placements: 3.8, affordability: 4 } };
+  const answer = H.buildHighlightsAnswer(college, "reviews", { rating });
+  assert.match(answer.text, /\| VidyaVision rating \| ★ 4\.3 \/ 5 \(7 reviews\) \|/);
+  assert.match(answer.text, /\| Infrastructure \| 4\.5 \/ 5 \|/);
+  assert.match(answer.text, /\| Placements \| 3\.8 \/ 5 \|/);
+  assert.match(answer.text, /\| Affordability \| 4\.0 \/ 5 \|/);
+  assert.ok(!/Not listed/.test(answer.text));
+  assert.match(H.buildHighlightsSummaryTable(college, { rating: { value: 4, count: 1 } }), /\| Rating \| ★ 4\.0 \/ 5 \(1 review\) \|/);
 });
 
 test("every college in the catalog builds its tables without errors", () => {

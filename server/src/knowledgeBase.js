@@ -21,6 +21,7 @@ function loadOptionalJson(filename) {
 
 const company = loadJson("company.json");
 const { loadCatalog } = require("./catalog");
+const { summaryPoints } = require("./collegeHighlights");
 const universities = loadCatalog();
 const exams = loadJson("exams.json");
 const courses = loadJson("courses.json");
@@ -86,7 +87,9 @@ for (const u of universities) {
     raw: u,
     searchText: summary.toLowerCase()
   });
-  for (const detail of u.profileDetails || []) {
+  // Crawled sections exist for ~18,500 colleges: indexing them would multiply
+  // the retrieval corpus, so they serve the highlight tables and cards only.
+  for (const detail of u.profileDetailsSource === "crawl" ? [] : u.profileDetails || []) {
     if (!detail.text) continue;
     chunks.push({
       type: "university-detail",
@@ -228,7 +231,37 @@ function getCollegeCard(id) {
       .join(" · "),
     feeRows,
     feeStatus,
-    applyUrl: college.vidyavisionProfileUrl
+    applyUrl: college.vidyavisionProfileUrl,
+    // Short previews for the card; "See more" opens that section of the
+    // college's vidyavision.com page.
+    // The profile section itself (current, from the page) beats the older
+    // workbook summary when there is one.
+    scholarshipsPoints: summaryPoints(preferSection(sectionText(college, "sectionScholarships"), college.scholarshipsSummary)),
+    placementsPoints: summaryPoints(preferSection(sectionText(college, "sectionPlacements"), college.placementsSummary)),
+    links: profileLinks(college.vidyavisionProfileUrl),
+    // Saved by the profile crawl; the chat route replaces it with the live
+    // rating from vidyavision.com when it can.
+    rating: college.rating || null,
+  };
+}
+
+function sectionText(college, id) {
+  const section = (college.profileDetails || []).find((detail) => detail && detail.id === id);
+  return section ? String(section.text || "") : "";
+}
+
+function preferSection(section, summary) {
+  return String(section || "").trim().length >= 150 ? section : summary || section;
+}
+
+function profileLinks(profileUrl) {
+  const base = String(profileUrl || "").split("#")[0];
+  if (!/^https:\/\/(www\.)?vidyavision\.com\/college\//i.test(base)) return null;
+  return {
+    profile: base,
+    reviews: `${base}#sectioninfoReviewsRatings`,
+    scholarships: `${base}#sectionScholarships`,
+    placements: `${base}#sectionPlacements`,
   };
 }
 

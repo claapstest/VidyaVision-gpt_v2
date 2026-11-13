@@ -6,6 +6,8 @@
 // `profileDetails` (Rankings, Recognitions, Facilities, Reviews & Ratings,
 // FAQs). Nothing is inferred: a section with no data says so in its table.
 
+const { CATEGORY_LABELS } = require("./vidyavisionPage");
+
 const NOT_LISTED = "Not listed on the VidyaVision profile";
 
 const SECTION_IDS = {
@@ -136,10 +138,14 @@ function sectionText(college, key) {
     .join(" ");
 }
 
+// "B. Tech", "Dr. Rao", "Rs. 50,000", "e.g. labs" must not end a sentence.
+const ABBREVIATION_RE = /\b([A-Z]|Rs|Dr|Mr|Mrs|Ms|No|St|Pvt|Ltd|approx|Govt|Dept|Prof|Inc|Co|vs|etc|e\.g|i\.e)\.(?=\s)/g;
+
 function sentences(text) {
   return String(text || "")
+    .replace(ABBREVIATION_RE, "$1․")
     .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/)
-    .map((s) => s.trim())
+    .map((s) => s.replace(/․/g, ".").trim())
     .filter(Boolean);
 }
 
@@ -212,6 +218,8 @@ function getNaac(college) {
   }
   const cgpa = (texts.match(/NAAC[^.]{0,80}?CGPA\s*(?:of\s*)?(\d\.\d{1,2})/i) || texts.match(/CGPA\s*(?:of\s*)?(\d\.\d{1,2})[^.]{0,60}NAAC/i) || [])[1] || "";
   const accredited = grade || /Accredited\s+By\s+NAAC|NAAC[-\s]accredited|accredited\s+by\s+(?:the\s+)?NAAC/i.test(texts);
+  // The college-profile export's own NAAC grade beats grades read from text.
+  if (college && college.naacGrade) return { accredited: true, grade: college.naacGrade, cgpa };
   return { accredited: !!accredited, grade, cgpa };
 }
 
@@ -339,7 +347,32 @@ function splitClauses(text) {
   return out.filter(Boolean);
 }
 
+// The export's facility names ("Cafetaria", "Lab", …) -> the table's labels.
+const FACILITY_ALIASES = {
+  cafetaria: "Cafeteria", cafeteria: "Cafeteria", canteen: "Cafeteria", lab: "Laboratories", labs: "Laboratories",
+  "computer lab": "Computer lab", "girls hostel": "Girls hostel", "boys hostel": "Boys hostel", hostel: "Hostel",
+  library: "Library", auditorium: "Auditorium", medical: "Medical", sports: "Sports", gym: "Gym", transport: "Transport",
+  "wi-fi": "Wi-Fi", wifi: "Wi-Fi", "it infrastructure": "IT infrastructure", "guest house": "Guest house",
+};
+
 function getFacilities(college) {
+  const parsed = getFacilitiesFromText(college);
+  const listed = (college && college.facilitiesList) || [];
+  if (!listed.length) return parsed;
+  // Every facility the export lists, with the profile's own words when the
+  // text describes it.
+  const rows = [];
+  for (const raw of listed) {
+    const name = FACILITY_ALIASES[raw.toLowerCase()] || raw;
+    if (rows.some((r) => r.name === name)) continue;
+    const described = parsed.rows.find((r) => r.name === name);
+    rows.push({ name, detail: described ? described.detail : "Listed on profile" });
+  }
+  for (const row of parsed.rows) if (!rows.some((r) => r.name === row.name) && row.detail !== "Listed on profile") rows.push(row);
+  return { rows, text: parsed.text };
+}
+
+function getFacilitiesFromText(college) {
   const raw = rawSectionText(college, "facilities");
   if (!raw) return { rows: [], text: "" };
   // The scraped section starts with the profile's facility icon labels
@@ -478,14 +511,24 @@ function sectionTable(key, h) {
     }
     case "reviews": {
       const r = h.reviews;
-      if (!r) return table(["Reviews", "Details"], [["Student reviews", NOT_LISTED]]);
+      const live = h.liveRating;
       const rows = [];
-      if (r.rating) rows.push(["Average rating", r.rating]);
-      if (r.siteRating) rows.push(["VidyaVision rating", r.siteRating]);
-      if (r.likes) rows.push(["What students like", r.likes]);
-      if (r.dislikes) rows.push(["What students criticise", r.dislikes]);
-      if (r.overall) rows.push(["Overall", r.overall]);
-      if (!r.likes && !r.dislikes && r.summary) rows.push(["Summary", r.summary]);
+      // Star ratings published on the college's vidyavision.com page.
+      if (live && live.value != null) {
+        rows.push(["VidyaVision rating", ratingLabel(live)]);
+        for (const [key, label] of Object.entries(CATEGORY_LABELS)) {
+          if (key !== "overall" && live.categories && live.categories[key] != null) rows.push([label, `${live.categories[key].toFixed(1)} / 5`]);
+        }
+      } else if (r && r.siteRating) {
+        rows.push(["VidyaVision rating", r.siteRating]);
+      }
+      if (r) {
+        if (r.rating) rows.push(["Rating mentioned in the profile", r.rating]);
+        if (r.likes) rows.push(["What students like", r.likes]);
+        if (r.dislikes) rows.push(["What students criticise", r.dislikes]);
+        if (r.overall) rows.push(["Overall", r.overall]);
+        if (!r.likes && !r.dislikes && r.summary) rows.push(["Summary", r.summary]);
+      }
       return table(["Reviews", "Details"], rows.length ? rows : [["Student reviews", NOT_LISTED]]);
     }
     case "facilities": {
@@ -502,9 +545,17 @@ function sectionTable(key, h) {
 }
 
 // One-table overview with all six sections, used for "tell me about X".
-function buildHighlightsSummaryTable(college) {
+// "★ 4.3 / 5 (7 reviews)"
+function ratingLabel(rating) {
+  const count = rating.count != null ? ` (${rating.count} review${rating.count === 1 ? "" : "s"})` : "";
+  return `★ ${Number(rating.value).toFixed(1)} / 5${count}`;
+}
+
+// `options.rating`: the live (or saved) vidyavision.com rating for this college.
+function buildHighlightsSummaryTable(college, options = {}) {
   const h = getCollegeHighlights(college);
   if (!h) return "";
+  h.liveRating = options.rating || null;
   const nirf = h.rankings.rows.find((r) => /^NIRF/.test(r.body));
   const otherRank = h.rankings.rows.find((r) => !/^NIRF/.test(r.body));
   const rows = [
@@ -512,7 +563,9 @@ function buildHighlightsSummaryTable(college) {
     ["Other rankings", otherRank ? `${otherRank.body}: ${otherRank.rank}${otherRank.category ? ` (${otherRank.category})` : ""}` : NOT_LISTED],
     ["NAAC", naacLabel(h.naac)],
     ["Recognitions", h.recognitions.length ? h.recognitions.map((r) => r.body).join(", ") : NOT_LISTED],
-    ["Reviews", h.reviews ? (h.reviews.rating || h.reviews.siteRating || "Student reviews listed") : NOT_LISTED],
+    ["Rating", h.liveRating && h.liveRating.value != null
+      ? ratingLabel(h.liveRating)
+      : h.reviews ? (h.reviews.rating || h.reviews.siteRating || "Student reviews listed") : NOT_LISTED],
     ["Facilities", h.facilities.rows.length ? h.facilities.rows.map((f) => f.name).join(", ") : NOT_LISTED],
     ["FAQs", h.faqs.length ? `${h.faqs.length} answered question${h.faqs.length === 1 ? "" : "s"} — ask "FAQs of ${h.name}"` : NOT_LISTED],
   ];
@@ -521,10 +574,11 @@ function buildHighlightsSummaryTable(college) {
 
 // Answer for a question about one or more highlight sections of a college.
 // Returns null when the question asks for none of them.
-function buildHighlightsAnswer(college, question) {
+function buildHighlightsAnswer(college, question, options = {}) {
   const keys = requestedSections(question);
   if (!college || !keys.length) return null;
   const h = getCollegeHighlights(college);
+  h.liveRating = options.rating || null;
   // A NAAC question also shows the recognitions it sits among.
   if (keys.includes("naac") && !keys.includes("recognitions") && /\bnaac\b/i.test(question)) keys.push("recognitions");
   const parts = keys.map((key) => `**${SECTION_TITLES[key]} — ${h.name}**\n\n${sectionTable(key, h)}`);
@@ -540,8 +594,51 @@ function buildHighlightsAnswer(college, question) {
   };
 }
 
+// Up to `max` short bullet points from a long summary (scholarships,
+// placements) for the college card. Template sentences and a sentence cut off
+// mid-way by an earlier "…" truncation are skipped.
+//
+// The most informative sentences win (figures, amounts, waivers, packages,
+// recruiters); a generic "X, located in Y, maintains a strong …" opener or a
+// "source of information" line loses. Chosen points keep their original order.
+const FILLER_RE = /source of (?:this |the )?information|following tables?|tables? below|read more|for more (?:details|information)|visit the official/i;
+const INFORMATIVE_RE = /\d|%|₹|\binr\b|\brs\.?|lpa|crore|lakh|waiver|merit|need-based|concession|stipend|package|recruit|compan|placed|placement rate|highest|average|median/gi;
+
+function summaryPoints(text, max = 3, maxLength = 130) {
+  // A summary cut off with "..." ends on a half sentence: drop that tail.
+  const clean = cleanText(text)
+    .replace(/^.{0,120}?\b(?:Scholarships?|Placements?)\s+20\d\d\s+/i, "") // scraped section title
+    .replace(/\s*(?:\.{3}|…)\s*$/, "\u0000");
+  // A long sentence often packs several facts ("Top recruiters include X,
+  // with packages up to Y, while averages are Z"): split it into one point
+  // per fact so nothing is cut off mid-way.
+  const parts = sentences(clean).flatMap((s) => {
+    if (s.replace(/\u0000$/, "").length <= maxLength) return [s];
+    const pieces = s
+      .split(/,\s+(?=(?:while|whereas|with|and with|alongside|plus)\s)|;\s+/)
+      .map((p) => p.replace(/^(?:while|whereas|with|and with|alongside|plus)\s+/i, "").trim())
+      .filter((p) => p.replace(/\u0000$/, "").length >= 25);
+    return pieces.length > 1 ? pieces.map((p) => p.charAt(0).toUpperCase() + p.slice(1)) : [s];
+  });
+  const candidates = parts
+    .map((raw, index) => {
+      const truncated = raw.endsWith("\u0000");
+      const s = raw.replace(/\u0000$/, "").replace(/[.;:]$/, "").trim();
+      let score = (s.match(INFORMATIVE_RE) || []).length;
+      if (/^[^,]{3,90},\s*(?:located|situated|based)\b|\bmaintains an? (?:strong|active|robust)\b/i.test(s)) score -= 2;
+      return { s, index, truncated, score };
+    })
+    .filter((c) => c.s.length >= 25 && !c.truncated && !TEMPLATE_GAP_RE.test(c.s) && !FILLER_RE.test(c.s));
+  return candidates
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, max)
+    .sort((a, b) => a.index - b.index)
+    .map((c) => shorten(c.s, maxLength));
+}
+
 module.exports = {
   NOT_LISTED,
+  summaryPoints,
   getCollegeHighlights,
   requestedSections,
   buildHighlightsAnswer,
