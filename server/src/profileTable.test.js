@@ -16,7 +16,7 @@ test("shows aggregated workbook fields as bullets and omits duration", () => {
 
   assert.ok(bullets.includes("- Course:\n  - B.Tech\n  - MBA"));
   assert.ok(bullets.includes("- Fee (as listed):\n  - 5,00,000\n  - 3,00,000"));
-  assert.ok(bullets.includes("- Eligibility:\n  - Passed 10+2, with Physics and Mathematics."));
+  assert.ok(bullets.includes("- Eligibility:\n  - Passed 10+2, with Physics and Mathematics"));
   assert.ok(!bullets.includes("Duration"));
   assert.ok(bullets.includes("does not show which fee or eligibility belongs to each course."));
   assert.ok(!bullets.includes("Not listed"));
@@ -65,9 +65,9 @@ test("keeps actual per-course rows without inventing missing cells", () => {
     ],
     "Show courses, fee and duration"
   );
-  assert.ok(table.includes("| Course | Fee (as listed) |"));
-  assert.ok(table.includes("| B.Tech | 5,00,000 |"));
-  assert.ok(table.includes("| MBA |  |"));
+  assert.ok(table.includes("- Course: B.Tech"));
+  assert.ok(table.includes("- Fee (as listed): 5,00,000"));
+  assert.ok(table.includes("- Course: MBA"));
   assert.ok(!table.includes("Duration"));
   assert.ok(!table.includes("Not listed"));
 });

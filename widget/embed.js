@@ -339,8 +339,12 @@
     style.textContent =
       "#vv-chat-root{position:fixed;bottom:20px;right:20px;z-index:2147483000;font-family:'Inter',Roboto,-apple-system,BlinkMacSystemFont,sans-serif}" +
       "#vv-chat-root *{box-sizing:border-box}" +
-      "#vv-chat-bubble{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ff6803,#223369);color:#fff;border:none;cursor:pointer;box-shadow:0 8px 22px rgba(34,51,105,0.3);display:flex;align-items:center;justify-content:center;transition:transform .2s ease,box-shadow .2s ease}" +
+      "#vv-chat-bubble{position:relative;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ff6803,#223369);color:#fff;border:none;cursor:pointer;box-shadow:0 8px 22px rgba(34,51,105,0.3);display:flex;align-items:center;justify-content:center;transition:transform .2s ease,box-shadow .2s ease}" +
+      "#vv-chat-bubble::before,#vv-chat-bubble::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(255,104,3,0.5);animation:vvRipple 2s cubic-bezier(0,0.2,0.8,1) infinite}" +
+      "#vv-chat-bubble::after{animation-delay:1s}" +
+      "@keyframes vvRipple{0%{transform:scale(1);opacity:0.6}100%{transform:scale(1.6);opacity:0}}" +
       "#vv-chat-bubble:hover{transform:scale(1.05)}" +
+      "#vv-chat-bubble:hover::before,#vv-chat-bubble:hover::after,#vv-chat-bubble[aria-expanded=true]::before,#vv-chat-bubble[aria-expanded=true]::after{animation:none;opacity:0}" +
       "#vv-chat-bubble svg{width:26px;height:26px;z-index:1}" +
       "#vv-chat-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#ff6803;border:2px solid #fff;border-radius:50%}" +
       "#vv-chat-panel{display:none;flex-direction:column;position:fixed;bottom:88px;right:20px;width:480px;max-width:calc(100vw - 24px);height:min(640px,calc(100dvh - 104px));max-height:calc(100vh - 104px);background:#fff;border-radius:20px;box-shadow:0 16px 40px rgba(34,51,105,0.16);overflow:hidden;border:1px solid #e2e8f0;animation:vvSlideUp 0.35s cubic-bezier(0.16,1,0.3,1)}" +
