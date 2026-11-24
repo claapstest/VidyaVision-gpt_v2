@@ -10,3 +10,7 @@ server-err.txt
 chatbot website/
 # rewritten by the server with the latest live exam dates
 server/knowledge-base/exam-dates-live.json
+# local test screenshots and debug scratch files
+screenshots/
+server/src/knowledgeBase._dbg.js
+.claude/
