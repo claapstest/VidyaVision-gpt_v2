@@ -3,6 +3,10 @@
   "private": true,
   "scripts": {
     "start": "npm --prefix server start",
-    "dev": "npm --prefix server run dev"
+    "dev": "npm --prefix server run dev",
+    "build:widget": "javascript-obfuscator widget/embed.js --output widget/dist/embed.js"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^5.2.1"
   }
 }

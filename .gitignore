@@ -1,5 +1,7 @@
 node_modules/
 server/node_modules/
+widget/dist/
+dist/
 server/.env
 .superpowers/
 .playwright-mcp/

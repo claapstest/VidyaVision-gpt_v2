@@ -98,6 +98,21 @@ LLM provider: groq  model: openai/gpt-oss-120b
 
 ## 3. Embed the widget on the website
 
+Before deploying, install the root development dependency and build the widget:
+
+```sh
+npm install
+npm run build:widget
+```
+
+The build writes an obfuscated bundle to `widget/dist/`. The server serves that
+bundle at `/widget/embed.js`; without a built bundle, it falls back to the
+readable source at `widget/embed.js`.
+
+For the assembled distribution, run `node obfuscate.js` from the repository
+root. It builds `dist/server/src`, copies the demo pages to `dist/server/public`,
+and places the widget bundle and assets under `dist/widget`.
+
 Add this one line before `</body>` on any page of vidyavision.com:
 
 ```html
