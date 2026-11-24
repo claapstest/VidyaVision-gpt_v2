@@ -5,55 +5,19 @@ const path = require('path');
 // WHERE YOUR CODE IS
 const SRC_DIR = path.join(__dirname, 'server', 'src');
 
-// WHERE THE SCRAMBLED CODE WILL GO
+// WHERE THE READABLE DISTRIBUTION CODE WILL GO
 const OUT_DIR = path.join(__dirname, 'dist', 'server', 'src');
 const PUBLIC_SRC_DIR = path.join(__dirname, 'server', 'public');
 const PUBLIC_OUT_DIR = path.join(__dirname, 'dist', 'server', 'public');
 const WIDGET_SRC_DIR = path.join(__dirname, 'widget');
 const WIDGET_OUT_DIR = path.join(__dirname, 'dist', 'widget');
 
-// Create the output folder
-fs.mkdirSync(OUT_DIR, { recursive: true });
+// Keep server source readable in the distribution so it is easy to review,
+// explain, debug, and maintain.
+fs.rmSync(OUT_DIR, { recursive: true, force: true });
+fs.cpSync(SRC_DIR, OUT_DIR, { recursive: true });
 
-function getJavaScriptFiles(directory, relativeDirectory = '') {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const relativePath = path.join(relativeDirectory, entry.name);
-    const fullPath = path.join(directory, entry.name);
-
-    if (entry.isDirectory()) {
-      return getJavaScriptFiles(fullPath, relativePath);
-    }
-
-    return entry.isFile() && entry.name.endsWith('.js') ? [relativePath] : [];
-  });
-}
-
-const files = getJavaScriptFiles(SRC_DIR);
-
-console.log('Starting obfuscation...\n');
-
-for (const file of files) {
-  const code = fs.readFileSync(path.join(SRC_DIR, file), 'utf8');
-
-  const result = JavaScriptObfuscator.obfuscate(code, {
-    compact: true,
-    controlFlowFlattening: true,
-    controlFlowFlatteningThreshold: 0.5,
-    stringArray: true,
-    stringArrayRotate: true,
-    stringArrayShuffle: true,
-    renameGlobals: false,
-    splitStrings: true,
-    splitStringsChunkLength: 5,
-  });
-
-  const outputPath = path.join(OUT_DIR, file);
-  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, result.getObfuscatedCode());
-  console.log('  Done: ' + file);
-}
-
-console.log('\nAll files obfuscated!');
+console.log('Copied server source files in readable format.');
 console.log('Output folder: dist/server/src/');
 
 fs.cpSync(PUBLIC_SRC_DIR, PUBLIC_OUT_DIR, { recursive: true });

@@ -4,6 +4,8 @@
   "scripts": {
     "start": "npm --prefix server start",
     "dev": "npm --prefix server run dev",
+    "build": "node obfuscate.js",
+    "build:dist": "node obfuscate.js",
     "build:widget": "javascript-obfuscator widget/embed.js --output widget/dist/embed.js"
   },
   "devDependencies": {
