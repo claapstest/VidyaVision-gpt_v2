@@ -1,4 +1,4 @@
-const JavaScriptObfuscator = require('javascript-obfuscator');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -12,25 +12,37 @@ const PUBLIC_OUT_DIR = path.join(__dirname, 'dist', 'server', 'public');
 const WIDGET_SRC_DIR = path.join(__dirname, 'widget');
 const WIDGET_OUT_DIR = path.join(__dirname, 'dist', 'widget');
 
-// Obfuscation settings for server source files
-const OBF_OPTIONS = {
-  compact: true,
-  controlFlowFlattening: true,
-  controlFlowFlatteningThreshold: 0.5,
-  stringArray: true,
-  stringArrayRotate: true,
-  stringArrayShuffle: true,
-  renameGlobals: false,
-  splitStrings: true,
-  splitStringsChunkLength: 5,
-};
-
 // Files to skip obfuscation (test files, debug files)
 const SKIP_OBF = (name) => name.endsWith('.test.js') || name.includes('._dbg.');
 
+// Obfuscate a single file in a child process to keep memory low (~512MB safe)
+function obfuscateFile(srcPath, outPath) {
+  const script = `
+    const JO = require('javascript-obfuscator');
+    const fs = require('fs');
+    const code = fs.readFileSync(process.argv[1], 'utf8');
+    const r = JO.obfuscate(code, {
+      compact: true,
+      controlFlowFlattening: true,
+      controlFlowFlatteningThreshold: 0.5,
+      stringArray: true,
+      stringArrayRotate: true,
+      stringArrayShuffle: true,
+      renameGlobals: false,
+      splitStrings: true,
+      splitStringsChunkLength: 5,
+    });
+    fs.writeFileSync(process.argv[2], r.getObfuscatedCode());
+    console.log(process.argv[1].split(/[\\/]/).pop() + ': ' + code.length + ' -> ' + r.getObfuscatedCode().length + ' bytes');
+  `;
+  execFileSync(process.execPath, ['--max-old-space-size=384', '-e', script, srcPath, outPath], {
+    stdio: 'inherit',
+  });
+}
+
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 
-// Copy all server source files, then obfuscate the .js ones
+// Copy all server source files, obfuscate .js ones one at a time
 function copyAndObfuscate(srcDir, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
@@ -40,10 +52,7 @@ function copyAndObfuscate(srcDir, outDir) {
       copyAndObfuscate(srcPath, outPath);
     } else if (entry.isFile()) {
       if (entry.name.endsWith('.js') && !SKIP_OBF(entry.name)) {
-        const code = fs.readFileSync(srcPath, 'utf8');
-        const result = JavaScriptObfuscator.obfuscate(code, OBF_OPTIONS);
-        fs.writeFileSync(outPath, result.getObfuscatedCode());
-        console.log(`  obfuscated: ${entry.name} (${code.length} -> ${result.getObfuscatedCode().length} bytes)`);
+        obfuscateFile(srcPath, outPath);
       } else {
         fs.copyFileSync(srcPath, outPath);
         console.log(`  copied: ${entry.name}`);
@@ -78,11 +87,9 @@ function copyWidgetAssets(sourceDirectory, outputDirectory) {
 
 copyWidgetAssets(WIDGET_SRC_DIR, WIDGET_OUT_DIR);
 
-const widgetCode = fs.readFileSync(path.join(WIDGET_SRC_DIR, 'embed.js'), 'utf8');
-const obfuscatedWidget = JavaScriptObfuscator.obfuscate(widgetCode, { compact: true });
 const widgetBundlePath = path.join(WIDGET_OUT_DIR, 'dist', 'embed.js');
 fs.mkdirSync(path.dirname(widgetBundlePath), { recursive: true });
-fs.writeFileSync(widgetBundlePath, obfuscatedWidget.getObfuscatedCode());
+obfuscateFile(path.join(WIDGET_SRC_DIR, 'embed.js'), widgetBundlePath);
 
 // Create a root package.json for the dist build (Render needs this)
 const distRoot = path.join(__dirname, 'dist');
