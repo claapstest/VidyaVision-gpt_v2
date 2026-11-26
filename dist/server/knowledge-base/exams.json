@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ap-eamcet",
+    "name": "AP EAMCET / EAPCET 2026",
+    "fullForm": "Andhra Pradesh Engineering, Agriculture and Pharmacy Common Entrance Test",
+    "conductedBy": "JNTU Kakinada on behalf of APSCHE",
+    "for": "B.Tech, B.Sc Agriculture, B.Pharm, Pharm.D admissions in Andhra Pradesh colleges",
+    "category": "Engineering / Agriculture / Pharmacy",
+    "applicationStart": "March 2026",
+    "applicationDeadline": "April 2026",
+    "examDates": "May 2026",
+    "resultExpected": "June 2026",
+    "eligibility": "10+2 with Physics, Chemistry, Mathematics/Biology (min 45% marks)",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/ap-eamcet"
+  },
+  {
+    "id": "tg-eamcet",
+    "name": "TS EAMCET / EAPCET 2026",
+    "fullForm": "Telangana Engineering, Agriculture and Pharmacy Common Entrance Test",
+    "conductedBy": "JNTU Hyderabad on behalf of TSCHE",
+    "for": "B.Tech, B.Pharm, Agri admissions across public & private colleges in Telangana",
+    "category": "Engineering / Agriculture / Pharmacy",
+    "applicationStart": "March 2026",
+    "applicationDeadline": "April 2026",
+    "examDates": "May 2026",
+    "resultExpected": "June 2026",
+    "eligibility": "10+2 with Physics, Chemistry, Mathematics/Biology",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/ts-eamcet"
+  },
+  {
+    "id": "jee-main",
+    "name": "JEE Main 2026",
+    "fullForm": "Joint Entrance Examination (Main)",
+    "conductedBy": "National Testing Agency (NTA)",
+    "for": "B.Tech/B.E. admissions to NITs, IIITs, GFTIs, and top private universities (VIT, SRM, CBIT, KL University)",
+    "category": "Engineering",
+    "examDates": "Session 1: January 2026 | Session 2: April 2026",
+    "eligibility": "10+2 with Physics, Chemistry, Mathematics",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/jee-main"
+  },
+  {
+    "id": "neet",
+    "name": "NEET UG 2026",
+    "fullForm": "National Eligibility cum Entrance Test (Undergraduate)",
+    "conductedBy": "National Testing Agency (NTA)",
+    "for": "MBBS, BDS, BAMS, BHMS and medical courses across India",
+    "category": "Medical",
+    "examDates": "May 2026",
+    "eligibility": "10+2 with Physics, Chemistry, Biology/Biotechnology",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/neet"
+  },
+  {
+    "id": "ts-icet",
+    "name": "TS ICET 2026",
+    "fullForm": "Telangana State Integrated Common Entrance Test",
+    "conductedBy": "Kakatiya University, Warangal on behalf of TSCHE",
+    "for": "MBA & MCA admissions across Telangana universities and colleges",
+    "category": "Management / Computer Applications",
+    "examDates": "May / June 2026",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/ts-icet"
+  },
+  {
+    "id": "ap-icet",
+    "name": "AP ICET 2026",
+    "fullForm": "Andhra Pradesh Integrated Common Entrance Test",
+    "conductedBy": "Sri Krishnadevaraya University on behalf of APSCHE",
+    "for": "MBA & MCA admissions in Andhra Pradesh",
+    "category": "Management / Computer Applications",
+    "examDates": "May 2026",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/ap-icet"
+  },
+  {
+    "id": "viteee",
+    "name": "VITEEE 2026",
+    "fullForm": "Vellore Institute of Technology Engineering Entrance Examination",
+    "conductedBy": "Vellore Institute of Technology (VIT)",
+    "for": "B.Tech admission at VIT campuses",
+    "category": "Engineering",
+    "examDates": "April 2026",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/viteee"
+  },
+  {
+    "id": "cat",
+    "name": "CAT 2026",
+    "fullForm": "Common Admission Test",
+    "conductedBy": "Indian Institutes of Management (IIMs)",
+    "for": "MBA/PGDM admissions at IIMs & top B-schools",
+    "category": "Management",
+    "examDates": "November 2026",
+    "vidyavisionUrl": "https://www.vidyavision.com/entrance-exam/cat"
+  }
+]

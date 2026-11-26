@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VidyaVision Widget Host</title>
+  <style>
+    :root {
+      --primary: #ff6803;
+      --secondary: #223369;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .site-card {
+      width: min(760px, 100%);
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 16px 48px rgba(34, 51, 105, 0.16);
+      padding: 32px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      color: var(--secondary);
+    }
+    p {
+      margin: 0 0 20px;
+      line-height: 1.7;
+    }
+    .cta {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="site-card">
+    <h1>VidyaVision Education Website</h1>
+    <p>
+      This is a normal website page with a floating chatbot launcher in the bottom-right corner.
+      When the visitor clicks the launcher, the chat panel opens and the widget can answer
+      queries about colleges, exams, cutoffs, and counselor assistance.
+    </p>
+    <a class="cta" href="/">Open the full chatbot demo</a>
+  </div>
+
+  <script src="/widget/embed.js"></script>
+</body>
+</html>

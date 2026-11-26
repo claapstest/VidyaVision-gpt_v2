@@ -1,0 +1,41 @@
+{
+  "name": "VidyaVision",
+  "website": "https://www.vidyavision.com",
+  "tagline": "Exam Results | Top Colleges | Top Universities | Top B-Schools in India",
+  "mottos": ["We Ring The Bells", "Envision your Vision through Vidyavision.com!", "Information is Wealth", "We CARE So We Share"],
+  "selfDescribedRole": "India's Educational WIKI — a single destination for educational profiles spanning engineering, MBA, MCA, medical and law colleges",
+  "operatedBy": "Stratus Info Technologies",
+  "servicesOffered": [
+    "Comprehensive college and university directory",
+    "Entrance exam information and resources",
+    "Question papers and tutorials",
+    "Career guidance",
+    "Education loan directory",
+    "Exam notifications, timetables and results",
+    "Study abroad guidance"
+  ],
+  "collegeCategoryCounts": {
+    "B.E. / B.Tech": 4356,
+    "M.E. / M.Tech": 2769,
+    "Diploma": 3721,
+    "MBA": 4305,
+    "BBA": 1569,
+    "LLB": 1437,
+    "BA LLB": 712,
+    "B.Sc": 3984,
+    "B.Com": 3604,
+    "BA": 3634
+  },
+  "navigationCategories": ["Engineering", "Management", "Law", "More Courses", "Exams", "Study Abroad", "Articles", "Tools", "Resources", "Results"],
+  "contact": {
+    "email": "info@vidyavision.com",
+    "phone": "040-29881555",
+    "whatsapp": "+91 8121028607",
+    "registeredOfficeAddress": "#204, Padmajas Jhansi Enclave, HMT Rd, Bhagya Nagar Colony, KPHB, Hyderabad - 500 072",
+    "contactPageUrl": "https://www.vidyavision.com/contact-us",
+    "contactFormFields": ["name", "email", "mobile number", "address", "message"]
+  },
+  "aboutPageUrl": "https://www.vidyavision.com/about-us",
+  "socialMedia": ["Facebook", "X (Twitter)", "Instagram", "LinkedIn", "YouTube"],
+  "howAdmissionsWork": "VidyaVision is an information and lead-generation portal, not the university itself. It does not process admissions directly. Applications are submitted on the respective university's own website/portal, but a VidyaVision counselor can guide the student through the process, share the right application link, and help compare options — reachable via the phone, WhatsApp or contact form above."
+}

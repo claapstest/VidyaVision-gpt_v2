@@ -1,0 +1,90 @@
+[
+  {
+    "id": "btech",
+    "name": "B.Tech / B.E.",
+    "category": "Engineering",
+    "collegesListedOnVidyaVision": 4356,
+    "commonExamsAccepted": ["JEE Main", "VITEEE", "SRMJEEE", "BITSAT", "AP EAPCET", "TG EAPCET", "KCET", "MHT CET", "State CETs"]
+  },
+  {
+    "id": "mtech",
+    "name": "M.Tech / M.E.",
+    "category": "Engineering (Postgraduate)",
+    "collegesListedOnVidyaVision": 2769,
+    "commonExamsAccepted": ["GATE", "University-specific tests"]
+  },
+  {
+    "id": "diploma",
+    "name": "Diploma (Engineering)",
+    "category": "Engineering",
+    "collegesListedOnVidyaVision": 3721,
+    "commonExamsAccepted": ["Polytechnic entrance tests (state-specific)"]
+  },
+  {
+    "id": "mba",
+    "name": "MBA / PGDM",
+    "category": "Management",
+    "collegesListedOnVidyaVision": 4305,
+    "commonExamsAccepted": ["CAT", "XAT", "CMAT", "MAT", "NMAT", "IBSAT", "SNAP", "ATMA", "AP ICET", "TG ICET", "Karnataka PGCET", "TANCET"]
+  },
+  {
+    "id": "bba",
+    "name": "BBA",
+    "category": "Management",
+    "collegesListedOnVidyaVision": 1569,
+    "commonExamsAccepted": ["University-specific tests", "Direct admission at many private universities"]
+  },
+  {
+    "id": "llb",
+    "name": "LLB (5-year integrated)",
+    "category": "Law",
+    "collegesListedOnVidyaVision": 1437,
+    "commonExamsAccepted": ["CLAT", "LSAT India", "AILET", "CULEE", "SET", "AP LAWCET", "TG PGLCET"]
+  },
+  {
+    "id": "ballb",
+    "name": "BA LLB",
+    "category": "Law",
+    "collegesListedOnVidyaVision": 712,
+    "commonExamsAccepted": ["CLAT", "LSAT India", "AILET"]
+  },
+  {
+    "id": "bsc",
+    "name": "B.Sc",
+    "category": "Science",
+    "collegesListedOnVidyaVision": 3984,
+    "commonExamsAccepted": ["University/state-specific tests", "Merit-based admission"]
+  },
+  {
+    "id": "bcom",
+    "name": "B.Com",
+    "category": "Commerce",
+    "collegesListedOnVidyaVision": 3604,
+    "commonExamsAccepted": ["University/state-specific tests", "Merit-based admission"]
+  },
+  {
+    "id": "ba",
+    "name": "BA",
+    "category": "Arts",
+    "collegesListedOnVidyaVision": 3634,
+    "commonExamsAccepted": ["University/state-specific tests", "Merit-based admission"]
+  },
+  {
+    "id": "mbbs",
+    "name": "MBBS",
+    "category": "Medical",
+    "commonExamsAccepted": ["NEET UG"]
+  },
+  {
+    "id": "bpharm",
+    "name": "B.Pharm",
+    "category": "Pharmacy",
+    "commonExamsAccepted": ["GPAT (for M.Pharm)", "AP EAPCET", "TG EAPCET", "State CETs"]
+  },
+  {
+    "id": "hotel-management",
+    "name": "Hotel Management",
+    "category": "Hospitality",
+    "commonExamsAccepted": ["NCHMCT JEE", "IIHM eCHAT"]
+  }
+]
