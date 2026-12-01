@@ -16,3 +16,4 @@ server/knowledge-base/exam-dates-live.json
 screenshots/
 server/src/knowledgeBase._dbg.js
 .claude/
+docs/
