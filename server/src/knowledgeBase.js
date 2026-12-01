@@ -198,7 +198,7 @@ function retrieveContext(query, maxChunks = 8) {
   // Only matching chunks. On a no-match query (e.g. "hello") inject NOTHING —
   // padding with arbitrary college text burns Groq's 8000 tokens/min quota.
   const selected = scored.filter((s) => s.score > 0).slice(0, maxChunks);
-  return selected.map((s) => s.chunk.text).join("\n");
+  return sanitizePlaceholders(selected.map((s) => s.chunk.text).join("\n"));
 }
 
 function getCompanyInfoBlock() {
@@ -207,6 +207,17 @@ function getCompanyInfoBlock() {
 }
 
 const collegesById = new Map(universities.map((college) => [college.id, college]));
+
+// Strip unresolved data placeholders like [Estd], [AffilUniv], etc.
+function sanitizePlaceholders(text) {
+  if (!text) return text;
+  return String(text)
+    .replace(/\[(?:Estd|AffilUniv|Affil|TotalFaculty|StudentCount|NoOfCourses|AvgRating|City|State|Pincode|CollegeName|UnivName)\]/gi, "")
+    .replace(/\bThe school was established in\s+and is affiliated with\s*\.?/gi, "")
+    .replace(/\bEstablished in\s+and affiliated (?:with|to)\s*\.?/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
 
 function getCollegeCard(id) {
   const college = collegesById.get(id);
@@ -222,8 +233,8 @@ function getCollegeCard(id) {
     courses: (college.courses || []).slice(0, 3),
     specializations: (college.specializations || []).slice(0, 4),
     recognition: (college.recognition || []).slice(0, 2),
-    scholarships: college.scholarshipsSummary || "",
-    placements: college.placementsSummary || "",
+    scholarships: sanitizePlaceholders(college.scholarshipsSummary || ""),
+    placements: sanitizePlaceholders(college.placementsSummary || ""),
     // Card shows structured fee rows only. Scraped fee prose is a paragraph,
     // so it stays in the fee answer (as a table) instead of the card.
     fees: feeRows

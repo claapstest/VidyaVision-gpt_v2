@@ -115,9 +115,9 @@ function indiaTime(iso) {
 function datesNote(exam, dates) {
   const page = exam.url ? `[${exam.shortName} page](${exam.url})` : "VidyaVision";
   if (dates.source === "live") {
-    return `Live from the ${page} on vidyavision.com${dates.updated ? ` (page updated ${dates.updated}` : " ("}${dates.checkedAt ? `${dates.updated ? "; " : ""}checked ${indiaTime(dates.checkedAt)} IST` : ""}). Dates marked tentative can still change.`.replace("( ", "(").replace("()", "");
+    return `Live from the ${page}${dates.updated ? ` (page updated ${dates.updated}` : " ("}${dates.checkedAt ? `${dates.updated ? "; " : ""}checked ${indiaTime(dates.checkedAt)} IST` : ""}). Dates marked tentative can still change.`.replace("( ", "(").replace("()", "");
   }
-  return `I couldn't reach vidyavision.com just now, so these dates are from the saved ${exam.shortName} page${dates.updated ? ` (updated ${dates.updated})` : ""}. Check the latest on the ${page}.`;
+  return `These dates are from the saved ${exam.shortName} page${dates.updated ? ` (updated ${dates.updated})` : ""}. Check the latest on the ${page}.`;
 }
 
 // First paragraphs of a long text, ending on a paragraph boundary.
@@ -164,7 +164,7 @@ async function buildExamAnswer(exam, message, getDates) {
   }
 
   if (topic === "result" && exam.result) {
-    return { topic, text: `**${exam.shortName} result**\n\n${exam.result}${exam.url ? `\n\nSource: [${exam.shortName} on vidyavision.com](${exam.url})` : ""}`, suggestions: topicSuggestions(exam, topic) };
+    return { topic, text: `**${exam.shortName} result**\n\n${exam.result}${exam.url ? `\n\nSource: [${exam.shortName} — VidyaVision](${exam.url})` : ""}`, suggestions: topicSuggestions(exam, topic) };
   }
 
   // Overview: live dates first, then the start of the exam overview.
@@ -173,7 +173,7 @@ async function buildExamAnswer(exam, message, getDates) {
   if (dates && dates.tables.length) parts.push(`**Important dates**\n\n${datesTables(dates)}\n\n${datesNote(exam, dates)}`);
   const intro = opening(exam.overview, 1800);
   if (intro) parts.push(intro);
-  if (exam.url) parts.push(`Full details: [${exam.shortName} on vidyavision.com](${exam.url})`);
+  if (exam.url) parts.push(`Full details: [${exam.shortName} — VidyaVision](${exam.url})`);
   return { topic: "overview", text: parts.join("\n\n"), suggestions: topicSuggestions(exam, "overview") };
 }
 

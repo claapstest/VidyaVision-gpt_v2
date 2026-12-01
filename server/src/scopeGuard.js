@@ -7,16 +7,44 @@ const EDUCATION_QUERY =
 const UNSUPPORTED_REQUEST =
   /\b(?:translate|code|recipe|poem|joke|fiction|roleplay|pretend)\b|\b(?:write|compose)\s+(?:a\s+)?(?:story|poem|joke|song|recipe)\b/i;
 
-function decideQuestionScope(message, intent, knowledgeContext) {
+// Follow-up patterns: pronouns/references that point back to a previous turn.
+const FOLLOWUP_RE =
+  /\b(it|its|this|that|they|their|them|there|the same|this one|that one|these|those|the college|the university|the institute|the course|the exam)\b/i;
+
+function decideQuestionScope(message, intent, knowledgeContext, history) {
   const text = String(message || "");
   if (UNSUPPORTED_REQUEST.test(text)) return "out-of-scope";
   if (COMPANY_QUERY.test(text)) return "company";
 
   const supportedIntent = intent && intent !== "general";
-  if (!supportedIntent && !EDUCATION_QUERY.test(text)) return "out-of-scope";
-  if (!String(knowledgeContext || "").trim()) return "no-source";
+  // If the message itself mentions education topics, it's in scope.
+  if (supportedIntent || EDUCATION_QUERY.test(text)) {
+    if (!String(knowledgeContext || "").trim()) return "no-source";
+    return "knowledge";
+  }
+  // Follow-up check: if the message uses pronouns/references and recent
+  // conversation was about education, treat it as a contextual follow-up.
+  if (FOLLOWUP_RE.test(text) && history && history.length > 0) {
+    const recentEducation = history
+      .slice(-4)
+      .some((msg) => EDUCATION_QUERY.test(msg.content));
+    if (recentEducation) {
+      if (!String(knowledgeContext || "").trim()) return "no-source";
+      return "knowledge";
+    }
+  }
+  // Questions like "where is it located?" or "what are the fees?" with
+  // recent educational context should not be rejected.
+  if (/\b(where|what|how|when|which|who|does|do|is|are|can)\b/i.test(text) && history && history.length > 0) {
+    const recentEducation = history
+      .slice(-4)
+      .some((msg) => EDUCATION_QUERY.test(msg.content));
+    if (recentEducation && String(knowledgeContext || "").trim()) {
+      return "knowledge";
+    }
+  }
 
-  return "knowledge";
+  return "out-of-scope";
 }
 
 module.exports = { decideQuestionScope };

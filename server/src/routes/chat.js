@@ -641,9 +641,21 @@ router.post("/", async (req, res) => {
           })}[[/TOP_COLLEGES]]`;
         }
       } else {
-        const scope = decideQuestionScope(message, gateIntent.intent, kbContext);
+        // Check if the user asked about a specific institution that wasn't found.
+        const asksAboutInstitution = /(college|university|institute)\b/i.test(message) ||
+          /\b(tell me about|about|details of|info on|information about)\b/i.test(message);
+        const mentionsSpecificName = /\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b/.test(message) ||
+          /\b[A-Z]{2,}\b/.test(message);
+        const scope = decideQuestionScope(message, gateIntent.intent, kbContext, previousHistory);
         if (scope === "out-of-scope") {
           rawReply = "I can only help with information available from VidyaVision, such as colleges, courses, exams, admissions, and counselling.";
+        } else if (scope === "no-source" && asksAboutInstitution && mentionsSpecificName) {
+          // Extract what looks like the institution name for a clear message.
+          const location = extractLocation(message);
+          const nearby = location ? topColleges({ location, limit: 3 }) : [];
+          rawReply = nearby.length
+            ? `I could not find that institution in VidyaVision's records. Here are some colleges${location ? ` near ${location.replace(/\b[a-z]/g, (ch) => ch.toUpperCase())}` : ""} you can explore instead. [[TOP_COLLEGES]]${JSON.stringify({ colleges: nearby, location: location || "", course: "" })}[[/TOP_COLLEGES]] [[SUGGESTIONS]]["Talk to Counselor"][[/SUGGESTIONS]]`
+            : "I could not find that institution in VidyaVision's available records. The name may be spelled differently, or it may not be listed yet. Try the full official name, or ask about a different college.";
         } else if (scope === "no-source") {
           rawReply = "I couldn't find verified information about that in VidyaVision's available data. Try asking about a listed college, course, entrance exam, or admission topic.";
         } else {

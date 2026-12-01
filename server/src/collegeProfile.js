@@ -183,7 +183,7 @@ function buildProfileAnswer(college, content = {}, rating = null) {
     );
     parts.push(`Ask for any of these in full, e.g. "${SECTION_LABELS[more[0][0]]} of ${college.name}".`);
   }
-  if (college.vidyavisionProfileUrl) parts.push(`Full profile: [${college.name} on vidyavision.com](${college.vidyavisionProfileUrl})`);
+  if (college.vidyavisionProfileUrl) parts.push(`Full profile: [${college.name} — VidyaVision](${college.vidyavisionProfileUrl})`);
 
   const suggestions = more.map(([key]) => sectionSuggestion(key, college.name)).slice(0, 4);
   return { text: parts.join("\n\n"), suggestions };
@@ -220,7 +220,7 @@ function buildSectionAnswer(college, content = {}, section) {
   const others = ["about", "admissions", "placements", "scholarships", "faculty", "facilities", "rankings"]
     .filter((k) => k !== key && content[k])
     .map((k) => sectionSuggestion(k, college.name));
-  const source = college.vidyavisionProfileUrl ? `\n\nSource: [${college.name} on vidyavision.com](${college.vidyavisionProfileUrl})` : "";
+  const source = college.vidyavisionProfileUrl ? `\n\nSource: [${college.name} — VidyaVision](${college.vidyavisionProfileUrl})` : "";
   return {
     text: `**${SECTION_LABELS[key]} — ${college.name}**\n\n${body}${source}`,
     suggestions: others.slice(0, 4),

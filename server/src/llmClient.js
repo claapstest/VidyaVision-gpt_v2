@@ -37,7 +37,7 @@ async function chatComplete(messages) {
 
   // OpenRouter asks for these optional attribution headers; harmless on Groq.
   if (config.llm.provider === "openrouter") {
-    headers["HTTP-Referer"] = "https://www.vidyavision.com";
+    headers["HTTP-Referer"] = config.allowedOrigins[0] || "https://www.vidyavision.com";
     headers["X-Title"] = "VidyaVision Chatbot";
   }
 

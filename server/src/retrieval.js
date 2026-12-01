@@ -153,9 +153,42 @@ function detectCourse(text) {
 }
 
 function extractLocation(text) {
-  const match = String(text || "").match(/\bin\s+([a-z][a-z\s]{1,40})/i);
-  if (!match) return "";
-  return match[1].split(/\b(?:for|with|offering|speciali[sz]\w*|to|under|and|having)\b/i)[0].trim();
+  const t = String(text || "");
+  // "in Guntur", "at Guntur", "near Guntur", "from Guntur"
+  const prepMatch = t.match(/\b(?:in|at|near|from|around)\s+([a-z][a-z\s]{1,40})/i);
+  if (prepMatch) {
+    const loc = prepMatch[1].split(/\b(?:for|with|offering|speciali[sz]\w*|to|under|and|having|offer|b\.?\s?tech|mba|engineering|college|university|institute)\b/i)[0].trim();
+    if (loc && isKnownLocation(loc)) return loc;
+  }
+  // Match known KB locations mentioned anywhere in the text (longest first).
+  const known = getKnownLocations();
+  const lower = t.toLowerCase();
+  for (const loc of known) {
+    if (lower.includes(loc.toLowerCase())) return loc;
+  }
+  return prepMatch ? prepMatch[1].split(/\b(?:for|with|offering|speciali[sz]\w*|to|under|and|having)\b/i)[0].trim() : "";
+}
+
+let _knownLocations = null;
+function getKnownLocations() {
+  if (_knownLocations) return _knownLocations;
+  const unis = kbUniversities();
+  const locs = [...new Set(unis.map((u) => u.location).filter(Boolean))];
+  // Extract city/district names (before the comma) and full location strings.
+  const all = new Set();
+  for (const loc of locs) {
+    all.add(loc);
+    const city = loc.split(",")[0].trim();
+    if (city.length > 2) all.add(city);
+  }
+  // Sort longest first so "East Godavari" matches before "Godavari".
+  _knownLocations = [...all].sort((a, b) => b.length - a.length);
+  return _knownLocations;
+}
+
+function isKnownLocation(text) {
+  const lower = String(text || "").toLowerCase().trim();
+  return getKnownLocations().some((loc) => loc.toLowerCase() === lower);
 }
 
 function getPreviousCollegeLocation(history) {
@@ -186,6 +219,55 @@ function squash(s) {
   return normName(s).replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// Common abbreviations and alternate spellings → canonical KB name fragments.
+const INSTITUTION_ALIASES = {
+  "jntuk": ["jntu kakinada"],
+  "jntuh": ["jntu hyderabad"],
+  "jntu": ["jntu kakinada", "jntu hyderabad"],
+  "iit": ["indian institute of technology"],
+  "nit": ["national institute of technology"],
+  "iiit": ["indian institute of information technology"],
+  "bits": ["birla institute of technology"],
+  "au": ["andhra university"],
+  "svuce": ["sri venkateswara university"],
+  "sku": ["sri krishnadevaraya university"],
+  "anu": ["acharya nagarjuna university"],
+  "klef": ["kl university"],
+  "klu": ["kl university"],
+  "gitam": ["gitam"],
+  "vit": ["vit"],
+  "srm": ["srm"],
+  "rvrjc": ["rvr"],
+  "rvr&jc": ["rvr"],
+  "rvr jc": ["rvr"],
+};
+
+// Loose Levenshtein-ish similarity for catching spelling variations.
+function similarity(a, b) {
+  const sa = squash(a), sb = squash(b);
+  if (sa === sb) return 1;
+  if (sa.includes(sb) || sb.includes(sa)) return 0.85;
+  // Simple bigram overlap for fuzzy matching.
+  const bigrams = (s) => { const b = []; for (let i = 0; i < s.length - 1; i++) b.push(s.slice(i, i + 2)); return b; };
+  const ba = bigrams(sa), bb = bigrams(sb);
+  if (!ba.length || !bb.length) return 0;
+  const setB = new Set(bb);
+  const shared = ba.filter((bg) => setB.has(bg)).length;
+  return (2 * shared) / (ba.length + bb.length);
+}
+
+// Resolve abbreviations in the query to canonical name fragments.
+function resolveAliases(text) {
+  const lower = squash(text);
+  const resolved = [];
+  for (const [abbr, expansions] of Object.entries(INSTITUTION_ALIASES)) {
+    if (new RegExp("\\b" + abbr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(lower)) {
+      resolved.push(...expansions);
+    }
+  }
+  return resolved;
+}
+
 // Finds up to `limit` KB colleges mentioned in the text. Never invents:
 // returns only matched entries. Used by compare and by the college-info card.
 function findColleges(text, limit = 2) {
@@ -201,9 +283,12 @@ function findColleges(text, limit = 2) {
   // Full-name phrase bonus is checked against the unstripped text, so
   // "Compare X University and Y University" still honours the exact names.
   const rawPadded = ` ${squash(raw)} `;
+  // Check for abbreviation matches.
+  const aliasMatches = resolveAliases(raw);
   const scored = unis
     .map((u) => {
       const hay = normName([u.name, u.location, u.id].join(" "));
+      const nameSquashed = squash(u.name);
       const tokens = [...new Set(hay.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !GENERIC.has(w)))];
       let hits = 0;
       let longest = 0;
@@ -216,7 +301,20 @@ function findColleges(text, limit = 2) {
       // An exact full-name match wins; when two full names match ("GITAM
       // University" inside "GITAM University, Hyderabad") the longer, more
       // specific name wins.
-      if (hay && rawPadded.includes(` ${squash(u.name)} `)) hits += 100 + squash(u.name).length;
+      if (hay && rawPadded.includes(` ${nameSquashed} `)) hits += 100 + nameSquashed.length;
+      // Abbreviation/alias bonus: "JNTUK" → "jntu kakinada".
+      for (const alias of aliasMatches) {
+        if (nameSquashed.includes(squash(alias))) hits += 50;
+      }
+      // Fuzzy matching for misspellings: "Andra Universty" → "Andhra University".
+      if (hits < 2 && t.length > 3) {
+        // Try the full query vs name, then just the non-location part.
+        const sim = Math.max(
+          similarity(t, u.name),
+          similarity(t.replace(/\b(visakhapatnam|vishakapatnam|vizag|guntur|hyderabad|kakinada|tirupati|vijayawada|warangal|bangalore|chennai|mumbai|delhi|kolkata|pune)\b/gi, "").trim(), u.name)
+        );
+        if (sim >= 0.55) hits += Math.round(sim * 20);
+      }
       return { u, hits, coverage: tokens.length ? hits / tokens.length : 0, longest };
     })
     .filter((s) => s.hits >= 2 || s.longest >= 5)

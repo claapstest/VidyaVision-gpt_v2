@@ -40,7 +40,7 @@ function buildRelatedLinks({ college, exam } = {}) {
   }
   // Nothing matched → still give every answer a real link block, like Shiksha.
   if (!links.length) {
-    links.push({ label: "Explore colleges on VidyaVision", url: "https://www.vidyavision.com/" });
+    links.push({ label: "Explore colleges on VidyaVision", url: "/" });
   }
   return links.slice(0, 3);
 }
